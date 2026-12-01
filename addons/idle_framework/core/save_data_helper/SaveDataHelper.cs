@@ -10,6 +10,7 @@ namespace IdleFramework.Core;
 /// 存档数据辅助器，是对<c>SaveData</c>的操作工具。提供针对单一存档中部分数据为单位的API，必须搭配游戏资源使用。
 /// 除非有明确说明，否则默认本类型提供的方法是线程安全的，每个涉及存档数据的操作都会包含锁，如果想要避免因互斥锁阻塞导致的性能下降，可以考虑复制<c>SaveData</c>然后通过它创建新的<c>SaveDataHelper</c>实例，对新实例的修改不会影响到原先的实例。
 /// 请避免在该<c>SaveData</c>不再可用时访问通过它创建的本类实例的方法，否则将发生空引用异常。
+/// 在一般规范下，可从<c>SaveAccess.LoadedDataHelper</c>获取实例。
 /// </summary>
 public class SaveDataHelper(GameResource targetGameResource, SaveData targetSaveData)
 {
@@ -332,6 +333,17 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	}
 
 	/// <summary>
+	/// 通过GUID获取一个实例对象的名称，返回成功与否。
+	/// </summary>
+	/// <param name="guid">要查找的实例对象的GUID。</param>
+	/// <param name="name">该实例对象的名称。</param>
+	/// <returns>是否成功找到对象的名称。</returns>
+	public bool GetNameForInstance(Guid guid, out string name)
+	{
+		lock (_lock) return UsingSaveData.InstanceNames.TryGetValue(guid, out name);
+	}
+
+	/// <summary>
 	/// 设置对应给定GUID的实例对象的名称，如果名称表中原本不存在对应GUID将创建。
 	/// </summary>
 	/// <param name="guid">要设置名称的实例对象的GUID。</param>
@@ -485,6 +497,21 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	#region 混合 Mixin
 
 	/// <summary>
+	/// 获取所有容器和容器编组的GUID集合。
+	/// </summary>
+	/// <returns>一个容纳当前所有容器和容器编组GUID的集合。</returns>
+	public IReadOnlyList<Guid> GetAllGuidsForContainerMixin()
+	{
+		lock (_lock)
+		{
+			Guid[] guids = new Guid[UsingSaveData.ContainerDatas.Keys.Count + UsingSaveData.ContainerGroups.Keys.Count];
+			UsingSaveData.ContainerDatas.Keys.CopyTo(guids, 0);
+			UsingSaveData.ContainerGroups.Keys.CopyTo(guids, UsingSaveData.ContainerGroups.Count);
+			return guids;
+		}
+	}
+	
+	/// <summary>
 	/// 查找是否存在对应给定GUID的容器实例或容器编组。
 	/// </summary>
 	/// <param name="guid">要查找的GUID。</param>
@@ -570,7 +597,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// 如果查找到的容器编组存在嵌套，则会递归进去进一步搜索物品。
 	/// </summary>
 	/// <param name="containerMixinGuid">要遍历的容器实例或容器编组的GUID。</param>
-	/// <param name="itemCountsForAdd">要添加的物品的数量，键为物品ID，值为物品数量，0或负数的物品数量不会消耗对应物品，但会要求该物品可在遍历的容器实例或容器编组中存在(库存数量大于0)。</param>
+	/// <param name="itemCountsForAdd">要添加的物品的数量，键为物品ID，值为物品数量，数量为0或负数的不会执行操作。</param>
 	/// <returns>是否成功添加给定的物品。存在找不到东西的情形时会返回<c>false</c>。</returns>
 	public bool TryAddItemsForContainerMixin(Guid containerMixinGuid, Dictionary<string, long> itemCountsForAdd)
 	{
@@ -684,6 +711,16 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	#endregion
 	
 	#region 仅容器 Container Only
+	
+	/// <summary>
+	/// 获取所有容器的GUID集合。
+	/// </summary>
+	/// <returns>一个容纳当前所有容器GUID的集合。</returns>
+	/// <remarks>该方法返回的是副本，不会因存档数据改变而改变，也因此没有跨线程风险。</remarks>
+	public IReadOnlyList<Guid> GetAllGuidsForContainers()
+	{
+		lock (_lock) return UsingSaveData.ContainerDatas.Keys.ToArray();
+	}
 	
 	/// <summary>
 	/// 通过GUID获取一个容器实例，可以选择是否要获取复制品。
@@ -937,6 +974,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 			if (!UsingSaveData.ContainerDatas.TryGetValue(containerGuid, out ContainerData containerData)) return false;
 			foreach ((string addItemId, long addItemCount) in itemCountsForAdd)
 			{
+				if (addItemCount <= 0L) continue;
 				long maxStackThisItem = spaceRegistryObject.ItemMaxStacks.GetCountForItem(UsingGameResource.ItemRegistry, addItemId);
 				containerData.ItemCounts.TryAdd(addItemId, 0);
 				long maxAddThisItem = maxStackThisItem - containerData.ItemCounts[addItemId];
@@ -1002,6 +1040,16 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	#endregion
 	
 	#region 仅容器编组 ContainerGroup Only
+	
+	/// <summary>
+	/// 获取所有容器编组的GUID集合。
+	/// </summary>
+	/// <returns>一个容纳当前所有容器编组GUID的集合。</returns>
+	/// <remarks>该方法返回的是副本，不会因存档数据改变而改变，也因此没有跨线程风险。</remarks>
+	public IReadOnlyList<Guid> GetAllGuidsForContainerGroups()
+	{
+		lock (_lock) return UsingSaveData.ContainerGroups.Keys.ToArray();
+	}
 	
 	/// <summary>
 	/// 通过GUID获取一个容器编组，可以选择是否要获取复制品。
@@ -1277,7 +1325,8 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// 获取所有工厂的GUID集合。
 	/// </summary>
 	/// <returns>一个容纳当前所有工厂GUID的集合。</returns>
-	public List<Guid> GetAllGuidsForFactories()
+	/// <remarks>该方法返回的是副本，不会因存档数据改变而改变，也因此没有跨线程风险。</remarks>
+	public ICollection<Guid> GetAllGuidsForFactories()
 	{
 		lock (_lock) return [..UsingSaveData.FactoryDatas.Keys];
 	}

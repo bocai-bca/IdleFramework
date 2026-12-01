@@ -20,9 +20,9 @@ public partial class ItemMaxStacksProvider : IdleFrameworkResource
 		/// </summary>
 		Overriding = 0,
 		/// <summary>
-		/// 过滤模式，对数据列表中含有的物品的最大堆叠数量进行覆写，不含有的物品返回0
+		/// 仅限指定模式，对数据列表中含有的物品的最大堆叠数量进行覆写，不含有的物品返回0
 		/// </summary>
-		Filting = 1,
+		SpecifiedOnly = 1,
 	}
 	
 	/// <summary>
@@ -55,7 +55,7 @@ public partial class ItemMaxStacksProvider : IdleFrameworkResource
 		return Mode switch
 		{
 			ProviderMode.Overriding => itemRegistryObject.DefaultMaxStackCount,
-			ProviderMode.Filting => 0L,
+			ProviderMode.SpecifiedOnly => 0L,
 			_ => throw new ArgumentOutOfRangeException(),
 		};
 	}

@@ -53,7 +53,11 @@ public partial class PopupTabItemDetail : PopupTabBase, IClassPackedScene
 
 	public void SetContentForItemId(string itemId)
 	{
-		if (!SaveAccess.LoadedDataHelper.UsingGameResource.ItemRegistry.TryGetValue(itemId, out ItemRegistryObject itemRegistryObject)) return;
+		if (!SaveAccess.LoadedDataHelper.UsingGameResource.ItemRegistry.TryGetValue(itemId, out ItemRegistryObject itemRegistryObject))
+		{
+			OnCloseButtonPressed();
+			return;
+		}
 		NItemIcon.Texture = itemRegistryObject.IconTexture;
 		NItemName.Text = Localization.Tr(itemRegistryObject.NameKey);
 		NItemDescription.Text = Localization.Tr(itemRegistryObject.LoreKey);
@@ -62,11 +66,6 @@ public partial class PopupTabItemDetail : PopupTabBase, IClassPackedScene
 	public override string GetTitleName()
 	{
 		return string.Format(Localization.Tr("ui_scene_control.popup_tab_title.item_detail"), NItemName.Text);
-	}
-
-	public override void Update(SaveDataHelper saveDataHelper)
-	{
-		
 	}
 
 	public void OnCloseButtonPressed()

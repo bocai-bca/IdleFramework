@@ -14,3 +14,73 @@ theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 16
+
+[node name="VBC" type="VBoxContainer" parent="MC" unique_id=867532150]
+layout_mode = 2
+
+[node name="TC" type="TabContainer" parent="MC/VBC" unique_id=638614754]
+layout_mode = 2
+size_flags_vertical = 3
+current_tab = 0
+
+[node name="SelectContainer" type="HBoxContainer" parent="MC/VBC/TC" unique_id=1826191923]
+layout_mode = 2
+metadata/_tab_index = 0
+
+[node name="Input" type="VBoxContainer" parent="MC/VBC/TC/SelectContainer" unique_id=752284131]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Text" type="Label" parent="MC/VBC/TC/SelectContainer/Input" unique_id=824239176]
+layout_mode = 2
+text = "Input"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LineEdit" type="LineEdit" parent="MC/VBC/TC/SelectContainer/Input" unique_id=1649606945]
+layout_mode = 2
+placeholder_text = "Search..."
+
+[node name="SC" type="ScrollContainer" parent="MC/VBC/TC/SelectContainer/Input" unique_id=854458835]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="VBC" type="VBoxContainer" parent="MC/VBC/TC/SelectContainer/Input/SC" unique_id=813116669]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Output" type="VBoxContainer" parent="MC/VBC/TC/SelectContainer" unique_id=902315186]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Text" type="Label" parent="MC/VBC/TC/SelectContainer/Output" unique_id=1060800921]
+layout_mode = 2
+text = "Output"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LineEdit" type="LineEdit" parent="MC/VBC/TC/SelectContainer/Output" unique_id=2110194294]
+layout_mode = 2
+placeholder_text = "Search..."
+
+[node name="SC" type="ScrollContainer" parent="MC/VBC/TC/SelectContainer/Output" unique_id=624109547]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="VBC" type="VBoxContainer" parent="MC/VBC/TC/SelectContainer/Output/SC" unique_id=1876998891]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="ContainerGroupManagement" type="HBoxContainer" parent="MC/VBC/TC" unique_id=1708480886]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 1
+
+[node name="CloseButton" type="Button" parent="MC/VBC" unique_id=1794518317]
+layout_mode = 2
+size_flags_horizontal = 8
+text = "Close"

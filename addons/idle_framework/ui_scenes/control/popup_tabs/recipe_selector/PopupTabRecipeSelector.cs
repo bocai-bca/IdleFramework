@@ -39,7 +39,7 @@ public partial class PopupTabRecipeSelector : PopupTabBase, IClassPackedScene
 	public readonly List<RecipeQueueObject> NRecipeQueueObjects = [];
 
 	/// <summary>
-	/// 对对应工厂GUID的保存，用于读写数据。需要由创建本类实例的对象负责赋值，否则实例将无法正常运作
+	/// 对对应工厂GUID的缓存，用于读写数据。需要由创建本类实例的对象负责赋值，否则实例将无法正常运作
 	/// </summary>
 	public Guid factoryGuidCache = Guid.Empty;
 

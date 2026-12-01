@@ -8,7 +8,7 @@ namespace IdleFramework.Core;
 /// 指定一个固定的掉落表，每次都返回固定的物品，数量可变
 /// </summary>
 [GlobalClass]
-public partial class LootTableDirect: LootTable
+public partial class LootTableConstant: LootTable
 {
 	public override Dictionary<string, long> GetLoot()
 	{

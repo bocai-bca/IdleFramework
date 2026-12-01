@@ -7,7 +7,7 @@ namespace IdleFramework.Core;
 /// 指定一个固定的数字，每次都返回固定的数字
 /// </summary>
 [GlobalClass]
-public partial class NumberProviderDirect : NumberProvider
+public partial class NumberProviderConstant : NumberProvider
 {
 	/// <summary>
 	/// 该立即数提供器会返回的值

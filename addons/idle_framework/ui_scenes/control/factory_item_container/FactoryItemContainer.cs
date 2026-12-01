@@ -49,10 +49,12 @@ public partial class FactoryItemContainer : FoldableContainer, IClassPackedScene
 				AddTitleBarControl(NEditButton);
 				NInputContainerButton = GetNode<Button>("VBC/HBC/InputContainerButton");
 				NInputContainerButton.TooltipText = Localization.Tr("ui_scene_control.factory_item_container.click_to_set_container");
+				NInputContainerButton.Connect(BaseButton.SignalName.Pressed, Callable.From(OnContainerButtonPressed));
 				NOutputContainerButton = GetNode<Button>("VBC/HBC/OutputContainerButton");
 				NOutputContainerButton.TooltipText = Localization.Tr("ui_scene_control.factory_item_container.click_to_set_container");
+				NOutputContainerButton.Connect(BaseButton.SignalName.Pressed, Callable.From(OnContainerButtonPressed));
 				NRecipeButton = GetNode<Button>("VBC/RecipeBar/RecipeButton");
-				NRecipeButton.Connect(BaseButton.SignalName.Pressed, Callable.From(OnRecipeButtonPresses));
+				NRecipeButton.Connect(BaseButton.SignalName.Pressed, Callable.From(OnRecipeButtonPressed));
 				break;
 		}
 	}
@@ -175,7 +177,8 @@ public partial class FactoryItemContainer : FoldableContainer, IClassPackedScene
 			case FactoryIngredientRequireMode.CheckAndConsumeAtEndAsRestart:
 				break;
 			default:
-				throw new ArgumentOutOfRangeException();
+				NProgressTimeText.Text = Localization.Tr("ui_scene_control.factory_item_container.unknown_factory_mode");
+				break;
 		}
 		
 	}
@@ -207,13 +210,23 @@ public partial class FactoryItemContainer : FoldableContainer, IClassPackedScene
 	/// <summary>
 	/// 信号方法-当配方选择按钮被按下时触发。
 	/// </summary>
-	public void OnRecipeButtonPresses()
+	public void OnRecipeButtonPressed()
 	{
 		Control.TabPopupInstance.TryOpenTabOrPullToAddIfUnexist("RecipeSelector." + FactoryGuid, () =>
 		{
 			PopupTabRecipeSelector popupTabRecipeSelector = PopupTabRecipeSelector.Create();
 			popupTabRecipeSelector.SetContentForFactory(FactoryGuid);
 			return popupTabRecipeSelector;
+		});
+	}
+
+	public void OnContainerButtonPressed()
+	{
+		Control.TabPopupInstance.TryOpenTabOrPullToAddIfUnexist("ContainerSelector." + FactoryGuid, () =>
+		{
+			PopupTabContainerSelector popupTabContainerSelector = PopupTabContainerSelector.Create();
+			popupTabContainerSelector.SetContentForFactoryGuid(FactoryGuid);
+			return popupTabContainerSelector;
 		});
 	}
 }
