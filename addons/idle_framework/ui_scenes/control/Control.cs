@@ -16,19 +16,6 @@ public partial class Control : UIScene, IClassPackedScene
 
 	public override Vector2I WindowMinSize => new(960, 720);
 
-	public override Godot.Collections.Array<Translation> UISceneTranslations
-	{
-		get
-		{
-			field ??=
-			[
-				GD.Load<Translation>("res://addons/idle_framework/ui_scenes/control/lang/ui_scene.en.translation"),
-				GD.Load<Translation>("res://addons/idle_framework/ui_scenes/control/lang/ui_scene.zh.translation"),
-			];
-			return field;
-		}
-	}
-
 	public TextureRect NTopBar_Icon;
 	public Label NTopBar_GameTitle;
 	public HBoxContainer NTopBar_PinnedItemsBar;
@@ -38,7 +25,8 @@ public partial class Control : UIScene, IClassPackedScene
 	public readonly Dictionary<string, SpaceDetailArea> NSpaceDetailAreas = [];
 	public readonly Dictionary<string, SpaceButton> NSpaceButtons = [];
 	public PanelContainer NPopupContainer;
-	public Panel NUpdateStatusButton;
+	public Panel NUpdateStatusPoint;
+	public Button NContainerGroupManagementButton;
 
 	/// <summary>
 	/// 一个便于子节点访问的单例设计引用。
@@ -51,9 +39,9 @@ public partial class Control : UIScene, IClassPackedScene
 	
 	public override void _Notification(int what)
 	{
-		switch ((long)what)
+		switch (what)
 		{
-			case NotificationSceneInstantiated:
+			case (int)NotificationSceneInstantiated:
 				NTopBar_Icon = GetNode<TextureRect>("VBC/TopBar/VBC/Icon");
 				NTopBar_GameTitle = GetNode<Label>("VBC/TopBar/VBC/Name");
 				NTopBar_PinnedItemsBar = GetNode<HBoxContainer>("VBC/TopBar/VBC/PinnedItemsBar");
@@ -63,9 +51,12 @@ public partial class Control : UIScene, IClassPackedScene
 				TabPopupInstance = GetNode<TabPopup>("PopupContainer/TabPopup");
 				TabPopupInstance.Connect(TabPopup.SignalName.AddedTabs, Callable.From((string _) => OnPopupAddedTabs()));
 				TabPopupInstance.Connect(TabPopup.SignalName.TabsAllClosed, Callable.From(OnPopupTabsAllClosed));
-				NUpdateStatusButton = GetNode<Panel>("VBC/BottomBar/HBC/UpdateStatusButton");
+				NUpdateStatusPoint = GetNode<Panel>("VBC/BottomBar/HBC/UpdateStatusPoint");
+				NContainerGroupManagementButton = GetNode<Button>("VBC/BottomBar/HBC/ContainerGroupManagementButton");
 				break;
-			
+			case (int)NotificationEnterTree:
+				NContainerGroupManagementButton.Text = Localization.Tr("ui_scene_control.container_group_management");
+				break;
 		}
 	}
 
@@ -76,7 +67,7 @@ public partial class Control : UIScene, IClassPackedScene
 
 	public override void _Process(double delta)
 	{
-		NUpdateStatusButton.SelfModulate = new Color(NUpdateStatusButton.SelfModulate, (float)Mathf.MoveToward(NUpdateStatusButton.SelfModulate.A, 0.0f, delta));
+		NUpdateStatusPoint.SelfModulate = new Color(NUpdateStatusPoint.SelfModulate, (float)Mathf.MoveToward(NUpdateStatusPoint.SelfModulate.A, 0.0f, delta));
 	}
 
 	public override void OnGameResourceReady()
@@ -103,7 +94,7 @@ public partial class Control : UIScene, IClassPackedScene
 
 	public override void OnUpdaterDone(SaveDataHelper saveDataHelper)
 	{
-		NUpdateStatusButton.SelfModulate = new Color(NUpdateStatusButton.SelfModulate);
+		NUpdateStatusPoint.SelfModulate = new Color(NUpdateStatusPoint.SelfModulate);
 		foreach ((string spaceId, SpaceDetailArea spaceDetailArea) in NSpaceDetailAreas)
 		{
 			spaceDetailArea.Update(saveDataHelper);

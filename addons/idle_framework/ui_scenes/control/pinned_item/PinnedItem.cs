@@ -16,9 +16,9 @@ public partial class PinnedItem : PanelContainer, IClassPackedScene
 
 	public override void _Notification(int what)
 	{
-		switch ((long)what)
+		switch (what)
 		{
-			case NotificationSceneInstantiated:
+			case (int)NotificationSceneInstantiated:
 				NIcon = GetNode<TextureRect>("MC/HBC/Icon");
 				break;
 		}

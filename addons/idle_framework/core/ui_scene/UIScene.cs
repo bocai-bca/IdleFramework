@@ -17,7 +17,11 @@ public abstract partial class UIScene : Node
 	/// <summary>
 	/// UI场景要添加到翻译域的翻译表，为抽象属性，需要在子类中实现。
 	/// </summary>
-	public abstract Array<Translation> UISceneTranslations { get; }
+	/// <remarks>
+	/// UI场景翻译可能在UI场景首次被实例化时尚未加载到翻译域，在UI场景接收到<c>NotificationSceneInstantiated</c>时可能不可用，如有需要请在<c>NotificationEnterTree</c>时获取翻译。
+	/// </remarks>
+	[Export]
+	public Array<Translation> UISceneTranslations { get; set; }
 	
 	/// <summary>
 	/// 当主节点通知UI场景可以读取游戏资源以构建界面时会调用本方法

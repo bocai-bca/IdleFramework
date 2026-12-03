@@ -37,9 +37,9 @@ public partial class FactoryItemContainer : FoldableContainer, IClassPackedScene
 	
 	public override void _Notification(int what)
 	{
-		switch ((long)what)
+		switch (what)
 		{
-			case NotificationSceneInstantiated:
+			case (int)NotificationSceneInstantiated:
 				NProgressTimeText = GetNode<Label>("VBC/HBC/Progress/TimeText");
 				NProgressProgressBar = GetNode<ProgressBar>("VBC/HBC/Progress/ProgressBar");
 				NProgressStandbyText = GetNode<Label>("VBC/HBC/Progress/StandbyText");

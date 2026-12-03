@@ -270,15 +270,15 @@ public partial class MotherNode : Node
 			UISceneInstance.QueueFree();
 			Logger.LogWarning(Localization.Tr("log.warning.mother_node.placing_ui_scene_but_exist_elder"));
 		}
-		UISceneInstance = PackedUIScene.InstantiateOrNull<UIScene>();
-		if (UISceneInstance == null)
+		if (PackedUIScene.Instantiate() is not UIScene uiSceneInstance)
 		{
-			OS.Alert(Localization.Tr("alert.context.idle_framework_launch_failed") + "\n" + Localization.Tr("alert.context.packed_ui_scene_not_specified"), Localization.Tr("alert.title.idle_framework_fatal"));
+			OS.Alert(Localization.Tr("alert.context.idle_framework_launch_failed") + "\n" + Localization.Tr("alert.context.ui_scene_instantiation_error"), Localization.Tr("alert.title.idle_framework_fatal"));
 			return false;
 		}
-		Localization.LoadRuntimeTranslations(UISceneInstance.UISceneTranslations);
+		UISceneInstance = uiSceneInstance;
+		Localization.LoadRuntimeTranslations(uiSceneInstance.UISceneTranslations);
 		Logger.LogInfo(Localization.Tr("log.info.mother_node.ui_scene_translations_loaded"));
-		AddChild(UISceneInstance);
+		AddChild(uiSceneInstance);
 		Logger.LogInfo(Localization.Tr("log.info.mother_node.added_ui_scene"));
 		return true;
 	}

@@ -8,7 +8,7 @@ using IdleFramework.Global;
 namespace IdleFramework.UIScenes.Control;
 
 /// <summary>
-/// [IdleFramework内置UI场景-控件主题]容器选择弹窗标签页，用于显示一个工厂的输入或输出容器的可选列表并供玩家选择切换，同时提供容器编组的制作和管理。
+/// [IdleFramework内置UI场景-控件主题]容器选择弹窗标签页，用于显示一个工厂的输入或输出容器的可选列表并供玩家选择切换。
 /// </summary>
 /// <remarks>此类标签页名称的规范模板为：<c>RecipeSelector.{factoryGuid}</c>。</remarks>
 [GlobalClass]
@@ -16,15 +16,14 @@ public partial class PopupTabContainerSelector : PopupTabBase, IClassPackedScene
 {
 	public static PackedScene CPS => field ??= GD.Load<PackedScene>("res://addons/idle_framework/ui_scenes/control/popup_tabs/container_selector/popup_tab_container_selector.tscn");
 
-	public TabContainer NBasicTC;
 	public Label NInputText;
 	public Label NOutputText;
 	public LineEdit NInputSearch;
 	public LineEdit NOutputSearch;
 	public VBoxContainer NInputButtonContainer;
 	public VBoxContainer NOutputButtonContainer;
-	public List<CheckButton> NInputButtons = [];
-	public List<CheckButton> NOutputButtons = [];
+	public readonly List<CheckButton> NInputButtons = [];
+	public readonly List<CheckButton> NOutputButtons = [];
 	public Button NCloseButton;
 	
 	/// <summary>
@@ -67,21 +66,18 @@ public partial class PopupTabContainerSelector : PopupTabBase, IClassPackedScene
 		switch ((long)what)
 		{
 			case NotificationSceneInstantiated:
-				NBasicTC = GetNode<TabContainer>("MC/VBC/TC");
-				NBasicTC.SetTabTitle(0, Localization.Tr("ui_scene_control.popup_tab_container_selector.select_container"));
-				NBasicTC.SetTabTitle(1, Localization.Tr("ui_scene_control.popup_tab_container_selector.container_group_management"));
-				NInputText = GetNode<Label>("MC/VBC/TC/SelectContainer/Input/Text");
+				NInputText = GetNode<Label>("MC/VBC/SelectContainer/Input/Text");
 				NInputText.Text = Localization.Tr("ui_scene_control.popup_tab_container_selector.input");
-				NOutputText = GetNode<Label>("MC/VBC/TC/SelectContainer/Output/Text");
+				NOutputText = GetNode<Label>("MC/VBC/SelectContainer/Output/Text");
 				NOutputText.Text = Localization.Tr("ui_scene_control.popup_tab_container_selector.output");
-				NInputSearch = GetNode<LineEdit>("MC/VBC/TC/SelectContainer/Input/LineEdit");
+				NInputSearch = GetNode<LineEdit>("MC/VBC/SelectContainer/Input/Search");
 				NInputSearch.PlaceholderText = Localization.Tr("ui_scene_control.popup_tab_container_selector.search_bar_placeholder_text");
 				NInputSearch.Connect(LineEdit.SignalName.TextSubmitted, Callable.From<string>(OnInputSearchSubmitted));
-				NOutputSearch = GetNode<LineEdit>("MC/VBC/TC/SelectContainer/Output/LineEdit");
+				NOutputSearch = GetNode<LineEdit>("MC/VBC/SelectContainer/Output/Search");
 				NOutputSearch.PlaceholderText = Localization.Tr("ui_scene_control.popup_tab_container_selector.search_bar_placeholder_text");
 				NOutputSearch.Connect(LineEdit.SignalName.TextSubmitted, Callable.From<string>(OnOutputSearchSubmitted));
-				NInputButtonContainer = GetNode<VBoxContainer>("MC/VBC/TC/SelectContainer/Input/SC/VBC");
-				NOutputButtonContainer = GetNode<VBoxContainer>("MC/VBC/TC/SelectContainer/Output/SC/VBC");
+				NInputButtonContainer = GetNode<VBoxContainer>("MC/VBC/SelectContainer/Input/SC/VBC");
+				NOutputButtonContainer = GetNode<VBoxContainer>("MC/VBC/SelectContainer/Output/SC/VBC");
 				NCloseButton = GetNode<Button>("MC/VBC/CloseButton");
 				NCloseButton.Connect(BaseButton.SignalName.Pressed, Callable.From(OnCloseButtonPressed));
 				break;

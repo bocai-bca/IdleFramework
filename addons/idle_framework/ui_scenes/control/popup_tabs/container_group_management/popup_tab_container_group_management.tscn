@@ -1,0 +1,94 @@
+[gd_scene format=3 uid="uid://cl0e84oltujpl"]
+
+[ext_resource type="Script" uid="uid://c5wyods3ohp8s" path="res://addons/idle_framework/ui_scenes/control/popup_tabs/container_group_management/PopupTabContainerGroupManagement.cs" id="1_jww1b"]
+
+[node name="PopupTab_ContainerGroupManagement" type="PanelContainer" unique_id=355283283]
+custom_minimum_size = Vector2(256, 256)
+offset_right = 640.0
+offset_bottom = 480.0
+script = ExtResource("1_jww1b")
+
+[node name="MC" type="MarginContainer" parent="." unique_id=1828344224]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="VBC" type="VBoxContainer" parent="MC" unique_id=867532150]
+layout_mode = 2
+
+[node name="HBC" type="HBoxContainer" parent="MC/VBC" unique_id=797259280]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="GroupList" type="VBoxContainer" parent="MC/VBC/HBC" unique_id=697591602]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Text" type="Label" parent="MC/VBC/HBC/GroupList" unique_id=314810898]
+layout_mode = 2
+text = "Groups"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TypeBar" type="HBoxContainer" parent="MC/VBC/HBC/GroupList" unique_id=2139591294]
+layout_mode = 2
+
+[node name="TypeBarLineEdit" type="LineEdit" parent="MC/VBC/HBC/GroupList/TypeBar" unique_id=1015471117]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Search..."
+
+[node name="AddNewButton" type="Button" parent="MC/VBC/HBC/GroupList/TypeBar" unique_id=1133873906]
+layout_mode = 2
+text = "New"
+
+[node name="SC" type="ScrollContainer" parent="MC/VBC/HBC/GroupList" unique_id=551470139]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="VBC" type="VBoxContainer" parent="MC/VBC/HBC/GroupList/SC" unique_id=1130382245]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="GroupDetail" type="VBoxContainer" parent="MC/VBC/HBC" unique_id=1680848503]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Text" type="Label" parent="MC/VBC/HBC/GroupDetail" unique_id=278219067]
+layout_mode = 2
+text = "Configuration"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Search" type="LineEdit" parent="MC/VBC/HBC/GroupDetail" unique_id=320898823]
+layout_mode = 2
+placeholder_text = "Search..."
+
+[node name="SC" type="ScrollContainer" parent="MC/VBC/HBC/GroupDetail" unique_id=1598458767]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="VBC" type="VBoxContainer" parent="MC/VBC/HBC/GroupDetail/SC" unique_id=2059939998]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="DeleteButton" type="Button" parent="MC/VBC/HBC/GroupDetail" unique_id=1277037071]
+layout_mode = 2
+text = "Delete this group"
+
+[node name="ChooseGroupFirstTip" type="Label" parent="MC/VBC/HBC/GroupDetail" unique_id=741240800]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+text = "Choose one group on left side"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CloseButton" type="Button" parent="MC/VBC" unique_id=1794518317]
+layout_mode = 2
+size_flags_horizontal = 8
+text = "Close"
