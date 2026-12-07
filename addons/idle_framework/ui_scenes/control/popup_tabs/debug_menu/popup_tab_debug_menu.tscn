@@ -1,0 +1,79 @@
+[gd_scene format=3 uid="uid://bd357vldjkmbq"]
+
+[ext_resource type="Script" uid="uid://bfpi1okvs68bg" path="res://addons/idle_framework/ui_scenes/control/popup_tabs/debug_menu/PopupTabDebugMenu.cs" id="1_pdxtw"]
+
+[node name="PopupTab_DebugMenu" type="PanelContainer" unique_id=355283283]
+custom_minimum_size = Vector2(256, 256)
+offset_right = 640.0
+offset_bottom = 480.0
+script = ExtResource("1_pdxtw")
+
+[node name="MC" type="MarginContainer" parent="." unique_id=1828344224]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="VBC" type="VBoxContainer" parent="MC" unique_id=9060210]
+layout_mode = 2
+
+[node name="SC" type="ScrollContainer" parent="MC/VBC" unique_id=1855045068]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="VBC" type="VBoxContainer" parent="MC/VBC/SC" unique_id=867532150]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="SaveDataView" type="FoldableContainer" parent="MC/VBC/SC/VBC" unique_id=237232372]
+layout_mode = 2
+title = "Save data view"
+
+[node name="VBC" type="VBoxContainer" parent="MC/VBC/SC/VBC/SaveDataView" unique_id=1913488065]
+layout_mode = 2
+
+[node name="ScanButton" type="Button" parent="MC/VBC/SC/VBC/SaveDataView/VBC" unique_id=352711075]
+layout_mode = 2
+text = "Scan"
+
+[node name="Tree" type="Tree" parent="MC/VBC/SC/VBC/SaveDataView/VBC" unique_id=1387567816]
+layout_mode = 2
+
+[node name="ContainerEdit" type="FoldableContainer" parent="MC/VBC/SC/VBC" unique_id=8969969]
+layout_mode = 2
+title = "Container edit"
+
+[node name="VBC" type="VBoxContainer" parent="MC/VBC/SC/VBC/ContainerEdit" unique_id=1139737229]
+layout_mode = 2
+
+[node name="OptionButton" type="OptionButton" parent="MC/VBC/SC/VBC/ContainerEdit/VBC" unique_id=1969119151]
+layout_mode = 2
+search_bar_enabled = true
+
+[node name="HBC" type="HBoxContainer" parent="MC/VBC/SC/VBC/ContainerEdit/VBC" unique_id=403442647]
+layout_mode = 2
+
+[node name="ItemId" type="LineEdit" parent="MC/VBC/SC/VBC/ContainerEdit/VBC/HBC" unique_id=558997612]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Item ID"
+
+[node name="ItemCount" type="SpinBox" parent="MC/VBC/SC/VBC/ContainerEdit/VBC/HBC" unique_id=47252222]
+layout_mode = 2
+alignment = 2
+
+[node name="AddButton" type="Button" parent="MC/VBC/SC/VBC/ContainerEdit/VBC/HBC" unique_id=1291552782]
+layout_mode = 2
+text = "Add to container
+"
+
+[node name="BottomBar" type="HBoxContainer" parent="MC/VBC" unique_id=302091478]
+layout_mode = 2
+alignment = 2
+
+[node name="CloseButton" type="Button" parent="MC/VBC/BottomBar" unique_id=1794518317]
+layout_mode = 2
+size_flags_horizontal = 8
+text = "Close"

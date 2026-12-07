@@ -118,6 +118,10 @@ size_flags_horizontal = 3
 layout_mode = 2
 text = "Manage container groups"
 
+[node name="DebugMenu" type="Button" parent="VBC/BottomBar/HBC" unique_id=1579894244]
+layout_mode = 2
+text = "Debug menu"
+
 [node name="PopupContainer" type="PanelContainer" parent="." unique_id=1100751663]
 visible = false
 layout_mode = 2

@@ -32,6 +32,10 @@ window/energy_saving/keep_screen_on=false
 
 project/assembly_name="IdleFramework"
 
+[editor]
+
+run/main_run_args="-- ++debug"
+
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/idle_framework/editor_plugin/plugin.cfg", "res://addons/idle_framework/plugin.cfg")

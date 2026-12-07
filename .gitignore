@@ -27,5 +27,6 @@ export/
 .idea/
 test/
 contents/
+export/
 *.uid
 *.DotSettings.user

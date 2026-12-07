@@ -1,8 +1,10 @@
 #if IDLE_FRAMEWORK_UISCENE_ALL || IDLE_FRAMEWORK_UISCENE_CONTROL
+using System;
 using System.Collections.Generic;
 using Godot;
 using IdleFramework.Core;
 using IdleFramework.Global;
+using l10n = IdleFramework.Localization;
 
 namespace IdleFramework.UIScenes.Control;
 
@@ -27,6 +29,7 @@ public partial class Control : UIScene, IClassPackedScene
 	public PanelContainer NPopupContainer;
 	public Panel NUpdateStatusPoint;
 	public Button NContainerGroupManagementButton;
+	public Button NDebugMenuButton;
 
 	/// <summary>
 	/// 一个便于子节点访问的单例设计引用。
@@ -53,9 +56,14 @@ public partial class Control : UIScene, IClassPackedScene
 				TabPopupInstance.Connect(TabPopup.SignalName.TabsAllClosed, Callable.From(OnPopupTabsAllClosed));
 				NUpdateStatusPoint = GetNode<Panel>("VBC/BottomBar/HBC/UpdateStatusPoint");
 				NContainerGroupManagementButton = GetNode<Button>("VBC/BottomBar/HBC/ContainerGroupManagementButton");
+				NContainerGroupManagementButton.Connect(BaseButton.SignalName.Pressed, Callable.From(OnGroupManagementButtonPressed));
+				NDebugMenuButton = GetNode<Button>("VBC/BottomBar/HBC/DebugMenu");
+				NDebugMenuButton.Connect(BaseButton.SignalName.Pressed, Callable.From(OnDebugMenuButtonPressed));
+				NDebugMenuButton.Visible = OS.GetCmdlineUserArgs().Contains("++debug");
 				break;
 			case (int)NotificationEnterTree:
-				NContainerGroupManagementButton.Text = Localization.Tr("ui_scene_control.container_group_management");
+				NContainerGroupManagementButton.Text = l10n.Tr("ui_scene_control.container_group_management");
+				NDebugMenuButton.Text = l10n.Tr("ui_scene_control.debug_menu");
 				break;
 		}
 	}
@@ -73,12 +81,12 @@ public partial class Control : UIScene, IClassPackedScene
 	public override void OnGameResourceReady()
 	{
 		GameResource gameResource = MotherNode.Instance.GameResource;
-		NTopBar_GameTitle.Text = Localization.Tr(gameResource.NameKey);
+		NTopBar_GameTitle.Text = l10n.Tr(gameResource.NameKey);
 		NTopBar_Icon.Texture = gameResource.IconTexture;
 		foreach ((string spaceId, SpaceRegistryObject spaceRegistryObject) in gameResource.SpaceRegistry)
 		{
 			SpaceButton spaceButton = SpaceButton.Create();
-			spaceButton.Text = Localization.Tr(spaceRegistryObject.NameKey);
+			spaceButton.Text = l10n.Tr(spaceRegistryObject.NameKey);
 			//spaceButton.SpaceID = spaceId;
 			spaceButton.Icon = spaceRegistryObject.IconTexture;
 			spaceButton.Pressed += () => OnSpaceButtonPressed(spaceId);
@@ -124,6 +132,16 @@ public partial class Control : UIScene, IClassPackedScene
 	public void OnPopupAddedTabs()
 	{
 		NPopupContainer.Visible = true;
+	}
+
+	public static void OnGroupManagementButtonPressed()
+	{
+		TabPopupInstance.TryOpenTabOrPullToAddIfUnexist("ContainerGroupManagement", PopupTabContainerGroupManagement.Create);
+	}
+
+	public void OnDebugMenuButtonPressed()
+	{
+		
 	}
 }
 #endif

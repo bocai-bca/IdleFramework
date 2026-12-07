@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using l10n = IdleFramework.Localization;
 
 namespace IdleFramework.Core;
 
@@ -92,7 +93,7 @@ public partial class MotherNode : Node
 			switch (value)
 			{
 				case State.FreezeForUnhandlableError:
-					Logger.LogError(Localization.Tr("log.error.mother_node.going_to_freeze_for_unhandlable_error"));
+					Logger.LogError(l10n.Tr("log.error.mother_node.going_to_freeze_for_unhandlable_error"));
 					break;
 			}
 			field = value;
@@ -101,9 +102,9 @@ public partial class MotherNode : Node
 
 	public override void _Notification(int what)
 	{
-		switch ((long)what)
+		switch (what)
 		{
-			case NotificationSceneInstantiated:
+			case (int)NotificationSceneInstantiated:
 				Instance = this;
 				break;
 		}
@@ -115,21 +116,21 @@ public partial class MotherNode : Node
 	public override void _Ready()
 	{
 		LoadRuntimeBuiltinTranslations();
-		Logger.LogInfo(Localization.Tr("log.info.mother_node.ready_start"));
+		Logger.LogInfo(l10n.Tr("log.info.mother_node.ready_start"));
 		if (!InitCheck(out string alertMessage))
 		{
-			OS.Alert(Localization.Tr("alert.context.idle_framework_launch_failed") + "\n" + alertMessage, Localization.Tr("alert.title.idle_framework_fatal"));
+			OS.Alert(l10n.Tr("alert.context.idle_framework_launch_failed") + "\n" + alertMessage, l10n.Tr("alert.title.idle_framework_fatal"));
 			GetTree().Quit();
 			return;
 		}
-		Localization.LoadRuntimeTranslations(GameResource.Translations); //加载游戏资源提供的翻译
+		l10n.LoadRuntimeTranslations(GameResource.Translations); //加载游戏资源提供的翻译
 		if (!PlaceUIScene())
 		{
 			GetTree().Quit();
 			return;
 		}
 		GetWindow().MinSize = UISceneInstance.WindowMinSize;
-		Logger.LogInfo(Localization.Tr("log.info.mother_node.launch_completed"));
+		LogTr.Info("log.info.mother_node.launch_completed");
 		CurrentState = State.BeforeLoadSave;
 		UISceneInstance.OnGameResourceReady();
 	}
@@ -177,8 +178,8 @@ public partial class MotherNode : Node
 		{
 			translations.Add(GD.Load<Translation>(path));
 		}
-		Localization.LoadRuntimeTranslations(translations);
-		Logger.LogInfo(Localization.Tr("log.info.mother_node.runtime_builtin_translations_loaded"));
+		l10n.LoadRuntimeTranslations(translations);
+		LogTr.Info("log.info.mother_node.runtime_builtin_translations_loaded");
 	}
 	
 	/// <summary>
@@ -188,37 +189,37 @@ public partial class MotherNode : Node
 	/// <returns>检测通过与否</returns>
 	public bool InitCheck(out string alertMessage)
 	{
-		Logger.LogInfo(Localization.Tr("log.info.mother_node.init_check_start"));
+		LogTr.Info("log.info.mother_node.init_check_start");
 		bool result = true;
 		alertMessage = "";
 		if (GameResource == null)
 		{
-			alertMessage += Localization.Tr("alert.context.game_resource_not_specified");
+			alertMessage += l10n.Tr("alert.context.game_resource_not_specified");
 			result = false;
 		}
 		else
 		{
 			if (!GameResource.GameID.IsValidFileName())
 			{
-				alertMessage += Localization.Tr("alert.context.game_resource_gameid_invalid_for_file_system");
+				alertMessage += l10n.Tr("alert.context.game_resource_gameid_invalid_for_file_system");
 				result = false;
 			}
 			foreach ((string id, SpaceRegistryObject registryObject) in GameResource.SpaceRegistry)
 			{
 				if (registryObject != null) continue;
-				alertMessage += string.Format(Localization.Tr("alert.context.space_registry_object_is_null"), id);
+				alertMessage += string.Format(l10n.Tr("alert.context.space_registry_object_is_null"), id);
 				result = false;
 			}
 			foreach ((string id, ItemRegistryObject registryObject) in GameResource.ItemRegistry)
 			{
 				if (registryObject != null) continue;
-				alertMessage += string.Format(Localization.Tr("alert.context.item_registry_object_is_null"), id);
+				alertMessage += string.Format(l10n.Tr("alert.context.item_registry_object_is_null"), id);
 				result = false;
 			}
 			foreach ((string id, RecipeRegistryObject registryObject) in GameResource.RecipeRegistry)
 			{
 				if (registryObject != null) continue;
-				alertMessage += string.Format(Localization.Tr("alert.context.recipe_registry_object_is_null"), id);
+				alertMessage += string.Format(l10n.Tr("alert.context.recipe_registry_object_is_null"), id);
 				result = false;
 			}
 			foreach ((string id, ContainerRegistryObject registryObject) in GameResource.ContainerRegistry)
@@ -227,12 +228,12 @@ public partial class MotherNode : Node
 				{
 					if (!GameResource.ItemRegistry.ContainsKey(id))
 					{
-						alertMessage +=  string.Format(Localization.Tr("alert.context.container_registry_object_has_no_item_registered"), id);
+						alertMessage += string.Format(l10n.Tr("alert.context.container_registry_object_has_no_item_registered"), id);
 						result = false;
 					}
 					continue;
 				}
-				alertMessage += string.Format(Localization.Tr("alert.context.container_registry_object_is_null"), id);
+				alertMessage += string.Format(l10n.Tr("alert.context.container_registry_object_is_null"), id);
 				result = false;
 			}
 			foreach ((string id, FactoryRegistryObject registryObject) in GameResource.FactoryRegistry)
@@ -241,21 +242,18 @@ public partial class MotherNode : Node
 				{
 					if (!GameResource.ItemRegistry.ContainsKey(id))
 					{
-						alertMessage +=  string.Format(Localization.Tr("alert.context.factory_registry_object_has_no_item_registered"), id);
+						alertMessage += string.Format(l10n.Tr("alert.context.factory_registry_object_has_no_item_registered"), id);
 						result = false;
 					}
 					continue;
 				}
-				alertMessage += string.Format(Localization.Tr("alert.context.factory_registry_object_is_null"), id);
+				alertMessage += string.Format(l10n.Tr("alert.context.factory_registry_object_is_null"), id);
 				result = false;
 			}
 		}
-		if (PackedUIScene == null)
-		{
-			alertMessage += Localization.Tr("alert.context.packed_ui_scene_not_specified");
-			result = false;
-		}
-		return result;
+		if (PackedUIScene != null) return result;
+		alertMessage += l10n.Tr("alert.context.packed_ui_scene_not_specified");
+		return false;
 	}
 	
 	/// <summary>
@@ -268,18 +266,18 @@ public partial class MotherNode : Node
 		if (UISceneInstance != null)
 		{
 			UISceneInstance.QueueFree();
-			Logger.LogWarning(Localization.Tr("log.warning.mother_node.placing_ui_scene_but_exist_elder"));
+			Logger.LogWarning(l10n.Tr("log.warning.mother_node.placing_ui_scene_but_exist_elder"));
 		}
 		if (PackedUIScene.Instantiate() is not UIScene uiSceneInstance)
 		{
-			OS.Alert(Localization.Tr("alert.context.idle_framework_launch_failed") + "\n" + Localization.Tr("alert.context.ui_scene_instantiation_error"), Localization.Tr("alert.title.idle_framework_fatal"));
+			OS.Alert(l10n.Tr("alert.context.idle_framework_launch_failed") + "\n" + l10n.Tr("alert.context.ui_scene_instantiation_error"), l10n.Tr("alert.title.idle_framework_fatal"));
 			return false;
 		}
 		UISceneInstance = uiSceneInstance;
-		Localization.LoadRuntimeTranslations(uiSceneInstance.UISceneTranslations);
-		Logger.LogInfo(Localization.Tr("log.info.mother_node.ui_scene_translations_loaded"));
+		l10n.LoadRuntimeTranslations(uiSceneInstance.UISceneTranslations);
+		Logger.LogInfo(l10n.Tr("log.info.mother_node.ui_scene_translations_loaded"));
 		AddChild(uiSceneInstance);
-		Logger.LogInfo(Localization.Tr("log.info.mother_node.added_ui_scene"));
+		Logger.LogInfo(l10n.Tr("log.info.mother_node.added_ui_scene"));
 		return true;
 	}
 }

@@ -45,7 +45,7 @@ public partial class PopupTabItemDetail : PopupTabBase, IClassPackedScene
 				NPinButton = GetNode<Button>("MC/VBC/BottonBar/PinButton");
 				NPinButton.Text = Localization.Tr("ui_scene_control.pin");
 				NCloseButton = GetNode<Button>("MC/VBC/BottonBar/CloseButton");
-				NCloseButton.Text = Localization.Tr("ui_scene_control.close");
+				NCloseButton.Text = Localization.Tr("ui_scene_control.close", "open/close");
 				NCloseButton.Connect(BaseButton.SignalName.Pressed, Callable.From(OnCloseButtonPressed));
 				break;
 		}

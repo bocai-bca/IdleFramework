@@ -81,10 +81,10 @@ public partial class PopupTabRecipeSelector : PopupTabBase, IClassPackedScene
 				NAddButton.Text = Localization.Tr("ui_scene_control.popup_tab_recipe_selector.add_to_queue");
 				NAddButton.Connect(BaseButton.SignalName.Pressed, Callable.From(OnAddToQueueButtonPressed));
 				NCloseButtonInSelectionPage = GetNode<Button>("MC/TC/SelectRecipe/MC/VBC/BottonBar/CloseButton");
-				NCloseButtonInSelectionPage.Text = Localization.Tr("ui_scene_control.close");
+				NCloseButtonInSelectionPage.Text = Localization.Tr("ui_scene_control.close", "open/close");
 				NCloseButtonInSelectionPage.Connect(BaseButton.SignalName.Pressed, Callable.From(OnCloseButtonPressed));
 				NCloseButtonInQueuePage = GetNode<Button>("MC/TC/Queue/BottonBar/CloseButton");
-				NCloseButtonInQueuePage.Text = Localization.Tr("ui_scene_control.close");
+				NCloseButtonInQueuePage.Text = Localization.Tr("ui_scene_control.close", "open/close");
 				NCloseButtonInQueuePage.Connect(BaseButton.SignalName.Pressed, Callable.From(OnCloseButtonPressed));
 				NCurrentProcessingText = GetNode<Label>("MC/TC/Queue/CurrentText");
 				NCurrentProcessingText.Text = Localization.Tr("ui_scene_control.popup_tab_recipe_selector.current_processing");

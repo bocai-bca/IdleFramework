@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Godot;
 using IdleFramework.Core;
 using IdleFramework.Global;
+using l10n = IdleFramework.Localization;
 
 namespace IdleFramework.UIScenes.Control;
 
@@ -22,8 +23,8 @@ public partial class PopupTabContainerSelector : PopupTabBase, IClassPackedScene
 	public LineEdit NOutputSearch;
 	public VBoxContainer NInputButtonContainer;
 	public VBoxContainer NOutputButtonContainer;
-	public readonly List<CheckButton> NInputButtons = [];
-	public readonly List<CheckButton> NOutputButtons = [];
+	public readonly List<PopupTabContainerSelectorCheckButton> NInputButtons = [];
+	public readonly List<PopupTabContainerSelectorCheckButton> NOutputButtons = [];
 	public Button NCloseButton;
 	
 	/// <summary>
@@ -67,19 +68,20 @@ public partial class PopupTabContainerSelector : PopupTabBase, IClassPackedScene
 		{
 			case NotificationSceneInstantiated:
 				NInputText = GetNode<Label>("MC/VBC/SelectContainer/Input/Text");
-				NInputText.Text = Localization.Tr("ui_scene_control.popup_tab_container_selector.input");
+				NInputText.Text = l10n.Tr("ui_scene_control.popup_tab_container_selector.input");
 				NOutputText = GetNode<Label>("MC/VBC/SelectContainer/Output/Text");
-				NOutputText.Text = Localization.Tr("ui_scene_control.popup_tab_container_selector.output");
+				NOutputText.Text = l10n.Tr("ui_scene_control.popup_tab_container_selector.output");
 				NInputSearch = GetNode<LineEdit>("MC/VBC/SelectContainer/Input/Search");
-				NInputSearch.PlaceholderText = Localization.Tr("ui_scene_control.popup_tab_container_selector.search_bar_placeholder_text");
+				NInputSearch.PlaceholderText = l10n.Tr("ui_scene_control.popup_tab_container_selector.search_bar_placeholder_text");
 				NInputSearch.Connect(LineEdit.SignalName.TextSubmitted, Callable.From<string>(OnInputSearchSubmitted));
 				NOutputSearch = GetNode<LineEdit>("MC/VBC/SelectContainer/Output/Search");
-				NOutputSearch.PlaceholderText = Localization.Tr("ui_scene_control.popup_tab_container_selector.search_bar_placeholder_text");
+				NOutputSearch.PlaceholderText = l10n.Tr("ui_scene_control.popup_tab_container_selector.search_bar_placeholder_text");
 				NOutputSearch.Connect(LineEdit.SignalName.TextSubmitted, Callable.From<string>(OnOutputSearchSubmitted));
 				NInputButtonContainer = GetNode<VBoxContainer>("MC/VBC/SelectContainer/Input/SC/VBC");
 				NOutputButtonContainer = GetNode<VBoxContainer>("MC/VBC/SelectContainer/Output/SC/VBC");
 				NCloseButton = GetNode<Button>("MC/VBC/CloseButton");
 				NCloseButton.Connect(BaseButton.SignalName.Pressed, Callable.From(OnCloseButtonPressed));
+				NCloseButton.Text = l10n.Tr("ui_scene_control.close", "open/close");
 				break;
 		}
 	}
@@ -93,24 +95,26 @@ public partial class PopupTabContainerSelector : PopupTabBase, IClassPackedScene
 			LogTr.Error("log.error.ui_scene_control_popup_tab_container_selector.failed_to_get_name_for_instance_with_guid", currentContainerGuid.ToString());
 			return;
 		}
-		CheckButton buttonInputSide = new();
-		CheckButton buttonOutputSide = new();
-		buttonInputSide.ButtonGroup = inputButtonGroup;
-		buttonOutputSide.ButtonGroup = outputButtonGroup;
-		buttonInputSide.Text = containerName;
-		buttonOutputSide.Text = containerName;
-		if (factoryInputContainerGuidCache == currentContainerGuid) buttonInputSide.ButtonPressed = true;
-		if (factoryOutputContainerGuidCache == currentContainerGuid) buttonOutputSide.ButtonPressed = true;
-		NInputButtons.Add(buttonInputSide);
-		NOutputButtons.Add(buttonOutputSide);
-		NInputButtonContainer.AddChild(buttonInputSide);
-		NOutputButtonContainer.AddChild(buttonOutputSide);
+		PopupTabContainerSelectorCheckButton checkButtonInputSide = new(factoryGuidCache, currentContainerGuid);
+		PopupTabContainerSelectorCheckButton checkButtonOutputSide = new(factoryGuidCache, currentContainerGuid);
+		checkButtonInputSide.ButtonGroup = inputButtonGroup;
+		checkButtonOutputSide.ButtonGroup = outputButtonGroup;
+		checkButtonInputSide.Text = containerName;
+		checkButtonOutputSide.Text = containerName;
+		if (factoryInputContainerGuidCache == currentContainerGuid) checkButtonInputSide.ButtonPressed = true;
+		if (factoryOutputContainerGuidCache == currentContainerGuid) checkButtonOutputSide.ButtonPressed = true;
+		NInputButtons.Add(checkButtonInputSide);
+		NOutputButtons.Add(checkButtonOutputSide);
+		NInputButtonContainer.AddChild(checkButtonInputSide);
+		NOutputButtonContainer.AddChild(checkButtonOutputSide);
+		checkButtonInputSide.Connect(BaseButton.SignalName.Pressed, Callable.From(checkButtonInputSide.OnPressedInput));
+		checkButtonOutputSide.Connect(BaseButton.SignalName.Pressed, Callable.From(checkButtonInputSide.OnPressedOutput));
 		containersGuidsIndexPointer++;
 	}
 	
 	public override string GetTitleName()
 	{
-		return string.Format(Localization.Tr("ui_scene_control.popup_tab_title.container_selector"), SaveAccess.LoadedDataHelper.GetNameForInstance(factoryGuidCache, "ui_scene_control.lost_instance"));
+		return string.Format(l10n.Tr("ui_scene_control.popup_tab_title.container_selector"), SaveAccess.LoadedDataHelper.GetNameForInstance(factoryGuidCache, "ui_scene_control.lost_instance"));
 	}
 
 	public void SetContentForFactoryGuid(Guid factoryGuid)
@@ -135,20 +139,20 @@ public partial class PopupTabContainerSelector : PopupTabBase, IClassPackedScene
 	{
 		if (text == "")
 		{
-			foreach (CheckButton nButton in NInputButtons) nButton.Visible = true;
+			foreach (PopupTabContainerSelectorCheckButton nButton in NInputButtons) nButton.Visible = true;
 			return;
 		}
-		foreach (CheckButton nButton in NInputButtons) nButton.Visible = nButton.Text.Contains(text);
+		foreach (PopupTabContainerSelectorCheckButton nButton in NInputButtons) nButton.Visible = nButton.Text.Contains(text);
 	}
 	
 	public void OnOutputSearchSubmitted(string text)
 	{
 		if (text == "")
 		{
-			foreach (CheckButton nButton in NOutputButtons) nButton.Visible = true;
+			foreach (PopupTabContainerSelectorCheckButton nButton in NOutputButtons) nButton.Visible = true;
 			return;
 		}
-		foreach (CheckButton nButton in NOutputButtons) nButton.Visible = nButton.Text.Contains(text);
+		foreach (PopupTabContainerSelectorCheckButton nButton in NOutputButtons) nButton.Visible = nButton.Text.Contains(text);
 	}
 }
 #endif

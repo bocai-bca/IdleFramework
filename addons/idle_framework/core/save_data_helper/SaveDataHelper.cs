@@ -1320,6 +1320,38 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 			return string.IsNullOrEmpty(recipeId) || setRecipeForFactoryData(factoryData, recipeId);
 		}
 	}
+
+	/// <summary>
+	/// 尝试为持有特定GUID的工厂实例设置输入容器。
+	/// </summary>
+	/// <param name="factoryGuid">要修改输入容器的工厂实例的GUID。</param>
+	/// <param name="containerGuid">输入容器的GUID，允许提供不存在的GUID。</param>
+	/// <returns>成功与否，如果没有找到对应工厂则返回<c>false</c>，而输入容器的GUID不会进行校验(允许提供不存在的GUID)。</returns>
+	public bool TrySetInputContainerForFactory(Guid factoryGuid, Guid containerGuid)
+	{
+		lock (_lock)
+		{
+			if (!UsingSaveData.FactoryDatas.TryGetValue(factoryGuid, out FactoryData factoryData)) return false;
+			factoryData.InputContainerGuid = containerGuid;
+			return true;
+		}
+	}
+	
+	/// <summary>
+	/// 尝试为持有特定GUID的工厂实例设置输出容器。
+	/// </summary>
+	/// <param name="factoryGuid">要修改输出容器的工厂实例的GUID。</param>
+	/// <param name="containerGuid">输出容器的GUID，允许提供不存在的GUID。</param>
+	/// <returns>成功与否，如果没有找到对应工厂则返回<c>false</c>，而输入容器的GUID不会进行校验(允许提供不存在的GUID)。</returns>
+	public bool TrySetOutputContainerForFactory(Guid factoryGuid, Guid containerGuid)
+	{
+		lock (_lock)
+		{
+			if (!UsingSaveData.FactoryDatas.TryGetValue(factoryGuid, out FactoryData factoryData)) return false;
+			factoryData.OutputContainerGuid = containerGuid;
+			return true;
+		}
+	}
 	
 	/// <summary>
 	/// 获取所有工厂的GUID集合。

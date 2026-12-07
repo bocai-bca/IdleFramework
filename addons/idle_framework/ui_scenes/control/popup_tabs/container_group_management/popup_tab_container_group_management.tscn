@@ -39,6 +39,7 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "Search..."
+clear_button_enabled = true
 
 [node name="AddNewButton" type="Button" parent="MC/VBC/HBC/GroupList/TypeBar" unique_id=1133873906]
 layout_mode = 2
@@ -66,6 +67,7 @@ vertical_alignment = 1
 [node name="Search" type="LineEdit" parent="MC/VBC/HBC/GroupDetail" unique_id=320898823]
 layout_mode = 2
 placeholder_text = "Search..."
+clear_button_enabled = true
 
 [node name="SC" type="ScrollContainer" parent="MC/VBC/HBC/GroupDetail" unique_id=1598458767]
 layout_mode = 2
@@ -75,6 +77,11 @@ size_flags_vertical = 3
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+
+[node name="RenameLine" type="LineEdit" parent="MC/VBC/HBC/GroupDetail" unique_id=1978813629]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Type its name..."
 
 [node name="DeleteButton" type="Button" parent="MC/VBC/HBC/GroupDetail" unique_id=1277037071]
 layout_mode = 2
@@ -88,7 +95,16 @@ text = "Choose one group on left side"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="CloseButton" type="Button" parent="MC/VBC" unique_id=1794518317]
+[node name="BottomBar" type="HBoxContainer" parent="MC/VBC" unique_id=302091478]
+layout_mode = 2
+
+[node name="CurrentSelectedText" type="Label" parent="MC/VBC/BottomBar" unique_id=1301208368]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Current selected: --"
+vertical_alignment = 1
+
+[node name="CloseButton" type="Button" parent="MC/VBC/BottomBar" unique_id=1794518317]
 layout_mode = 2
 size_flags_horizontal = 8
 text = "Close"
