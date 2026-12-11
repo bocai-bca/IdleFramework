@@ -139,9 +139,9 @@ public partial class Control : UIScene, IClassPackedScene
 		TabPopupInstance.TryOpenTabOrPullToAddIfUnexist("ContainerGroupManagement", PopupTabContainerGroupManagement.Create);
 	}
 
-	public void OnDebugMenuButtonPressed()
+	public static void OnDebugMenuButtonPressed()
 	{
-		
+		TabPopupInstance.TryOpenTabOrPullToAddIfUnexist("DebugMenu", PopupTabDebugMenu.Create);
 	}
 }
 #endif

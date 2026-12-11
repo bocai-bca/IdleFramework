@@ -127,7 +127,7 @@ public partial class PopupTabContainerSelector : PopupTabBase, IClassPackedScene
 		factoryInputContainerGuidCache = factoryData.InputContainerGuid;
 		factoryOutputContainerGuidCache = factoryData.OutputContainerGuid;
 		factoryGuidCache = factoryGuid;
-		containersGuidsCache = SaveAccess.LoadedDataHelper.GetAllGuidsForContainerMixin();
+		containersGuidsCache = SaveAccess.LoadedDataHelper.GetAllGuidsForContainerMixins();
 	}
 	
 	public void OnCloseButtonPressed()

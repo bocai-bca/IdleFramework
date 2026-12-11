@@ -12,6 +12,9 @@ namespace IdleFramework.Core;
 /// 请避免在该<c>SaveData</c>不再可用时访问通过它创建的本类实例的方法，否则将发生空引用异常。
 /// 在一般规范下，可从<c>SaveAccess.LoadedDataHelper</c>获取实例。
 /// </summary>
+/// <remarks>
+/// 使用同步方法时不会阻止其他线程对同步方法或异步方法的调用，此时容易发生读写冲突。同步方法是提供给互斥锁已上锁的安全场合下使用的，如果不是十分清楚自己在做什么且明确自己对同步的需要，请尽可能避免使用同步方法。
+/// </remarks>
 public class SaveDataHelper(GameResource targetGameResource, SaveData targetSaveData)
 {
 	#region 使用的数据的成员 Using Data Members
@@ -500,7 +503,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// 获取所有容器和容器编组的GUID集合。
 	/// </summary>
 	/// <returns>一个容纳当前所有容器和容器编组GUID的集合。</returns>
-	public IReadOnlyList<Guid> GetAllGuidsForContainerMixin()
+	public IReadOnlyList<Guid> GetAllGuidsForContainerMixins()
 	{
 		lock (_lock)
 		{

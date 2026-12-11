@@ -1,5 +1,8 @@
 #if IDLE_FRAMEWORK_UISCENE_ALL || IDLE_FRAMEWORK_UISCENE_CONTROL
+using System;
+using System.Collections.Generic;
 using Godot;
+using IdleFramework.Core;
 using IdleFramework.Global;
 using l10n = IdleFramework.Localization;
 
@@ -16,12 +19,23 @@ public partial class PopupTabDebugMenu : PopupTabBase, IClassPackedScene
 
 	public FoldableContainer NSaveDataView_FC;
 	public Button NSaveDataView_ScanButton;
+	public FoldableContainer NContainerEdit_FC;
+	public OptionButton NContainerEdit_TargetOptionButton;
+	public Button NContainerEdit_RefreshButton;
+	public LineEdit NContainerEdit_ItemIdLineEdit;
+	public Button NContainerEdit_AddButton;
+	public Label NFeedbackText;
 	public Button NCloseButton;
 	
 	/// <summary>
 	/// 对containersGuidsCache遍历的索引保存。
 	/// </summary>
 	public int containersGuidsIndexPointer;
+
+	/// <summary>
+	/// 用于ContainerEdit的目标容器GUID列表缓存。
+	/// </summary>
+	public IReadOnlyList<Guid> containerEditTargetsCache;
 
 	public override void _Notification(int what)
 	{
@@ -33,9 +47,25 @@ public partial class PopupTabDebugMenu : PopupTabBase, IClassPackedScene
 				NSaveDataView_ScanButton = GetNode<Button>("MC/VBC/SC/VBC/SaveDataView/VBC/ScanButton");
 				NSaveDataView_ScanButton.Connect(BaseButton.SignalName.Pressed, Callable.From(OnSaveDataView_ScanButtonPressed));
 				NSaveDataView_ScanButton.Text = l10n.Tr("ui_scene_control.popup_tab_debug_menu.save_data_view_scan");
+				NContainerEdit_FC = GetNode<FoldableContainer>("MC/VBC/SC/VBC/ContainerEdit");
+				NContainerEdit_FC.Title = l10n.Tr("ui_scene_control.popup_tab_debug_menu.container_edit");
+				NContainerEdit_TargetOptionButton = GetNode<OptionButton>("MC/VBC/SC/VBC/ContainerEdit/VBC/SelectContainer/Target");
+				NContainerEdit_RefreshButton = GetNode<Button>("MC/VBC/SC/VBC/ContainerEdit/VBC/SelectContainer/Refresh");
+				NContainerEdit_RefreshButton.Connect(BaseButton.SignalName.Pressed, Callable.From(OnContainerEdit_RefreshButtonPressed));
+				NContainerEdit_RefreshButton.Text = l10n.Tr("ui_scene_control.popup_tab_debug_menu.container_edit_refresh");
+				NContainerEdit_ItemIdLineEdit = GetNode<LineEdit>("MC/VBC/SC/VBC/ContainerEdit/VBC/AddItem/ItemId");
+				NContainerEdit_ItemIdLineEdit.PlaceholderText = l10n.Tr("ui_scene_control.popup_tab_debug_menu.container_edit_item_id");
+				NContainerEdit_AddButton = GetNode<Button>("MC/VBC/SC/VBC/ContainerEdit/VBC/AddItem/AddButton");
+				NContainerEdit_AddButton.Connect(BaseButton.SignalName.Pressed, Callable.From(OnContainerEdit_AddButtonPressed));
+				NContainerEdit_AddButton.Text = l10n.Tr("ui_scene_control.popup_tab_debug_menu.container_edit_add");
+				NFeedbackText = GetNode<Label>("MC/VBC/BottomBar/FeedbackText");
 				NCloseButton = GetNode<Button>("MC/VBC/BottomBar/CloseButton");
 				NCloseButton.Connect(BaseButton.SignalName.Pressed, Callable.From(OnCloseButtonPressed));
 				NCloseButton.Text = l10n.Tr("ui_scene_control.close", "open/close");
+				break;
+			case (int)NotificationEnterTree:
+				OnContainerEdit_RefreshButtonPressed();
+				NFeedbackText.Text = null;
 				break;
 		}
 	}
@@ -50,6 +80,25 @@ public partial class PopupTabDebugMenu : PopupTabBase, IClassPackedScene
 	public void OnSaveDataView_ScanButtonPressed()
 	{
 		
+	}
+
+	public void OnContainerEdit_AddButtonPressed()
+	{
+		
+	}
+
+	public void OnContainerEdit_RefreshButtonPressed()
+	{
+		SaveDataHelper helper = SaveAccess.LoadedDataHelper;
+		containerEditTargetsCache = helper.GetAllGuidsForContainers();
+		NContainerEdit_TargetOptionButton.ItemCount = containerEditTargetsCache.Count;
+		for (int i = 0; i < containerEditTargetsCache.Count; i++)
+		{
+			Guid thisGuid = containerEditTargetsCache[i];
+			NContainerEdit_TargetOptionButton.SetItemText(i, helper.GetNameForInstance(thisGuid, thisGuid.ToString()));
+		}
+		NContainerEdit_TargetOptionButton.Selected = 0;
+		NFeedbackText.Text = string.Format(l10n.Tr("ui_scene_control.popup_tab_debug_menu.feedback_text_container_edit_refresh"), containerEditTargetsCache.Count);
 	}
 }
 #endif
