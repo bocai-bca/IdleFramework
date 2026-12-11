@@ -45,15 +45,18 @@ layout_mode = 2
 
 [node name="ContainerEdit" type="FoldableContainer" parent="MC/VBC/SC/VBC" unique_id=8969969]
 layout_mode = 2
-folded = true
 title = "Container edit"
 
 [node name="VBC" type="VBoxContainer" parent="MC/VBC/SC/VBC/ContainerEdit" unique_id=1139737229]
-visible = false
 layout_mode = 2
 
 [node name="SelectContainer" type="HBoxContainer" parent="MC/VBC/SC/VBC/ContainerEdit/VBC" unique_id=519632206]
 layout_mode = 2
+
+[node name="TargetText" type="Label" parent="MC/VBC/SC/VBC/ContainerEdit/VBC/SelectContainer" unique_id=398582889]
+layout_mode = 2
+text = "Target container"
+vertical_alignment = 1
 
 [node name="Target" type="OptionButton" parent="MC/VBC/SC/VBC/ContainerEdit/VBC/SelectContainer" unique_id=1969119151]
 layout_mode = 2
@@ -63,7 +66,7 @@ search_bar_enabled = true
 
 [node name="Refresh" type="Button" parent="MC/VBC/SC/VBC/ContainerEdit/VBC/SelectContainer" unique_id=432275367]
 layout_mode = 2
-text = "Refresh"
+text = "Refresh list"
 
 [node name="AddItem" type="HBoxContainer" parent="MC/VBC/SC/VBC/ContainerEdit/VBC" unique_id=403442647]
 layout_mode = 2
@@ -75,7 +78,12 @@ placeholder_text = "Item ID"
 
 [node name="ItemCount" type="SpinBox" parent="MC/VBC/SC/VBC/ContainerEdit/VBC/AddItem" unique_id=47252222]
 layout_mode = 2
+rounded = true
+allow_greater = true
 alignment = 2
+custom_arrow_step = 1.0
+custom_arrow_round = true
+select_all_on_focus = true
 
 [node name="AddButton" type="Button" parent="MC/VBC/SC/VBC/ContainerEdit/VBC/AddItem" unique_id=1291552782]
 layout_mode = 2
