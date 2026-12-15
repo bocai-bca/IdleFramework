@@ -62,7 +62,33 @@ public static class SaveAccess
 	public static SaveDataHelper LoadedDataHelper { get; set; }
 
 	/// <summary>
-	/// 加载给定游戏ID的最后存档，如果成功加载则可以通过<c>LoadedDatas</c>搭配该游戏ID作为键来获取该存档的<c>SaveData</c>实例。
+	/// 保存存档。
+	/// 出于线程安全考虑，建议在所有情况下使用<c>StoreSaveForGameAsync()</c>。本方法主要供<c>SaveAccess</c>工作线程使用。
+	/// </summary>
+	/// <param name="saveDataHelper">要保存的存档的辅助类。</param>
+	/// <param name="saveDir">存档起始目录。</param>
+	/// <returns>任务结果。</returns>
+	public static WorkResult StoreSaveForGame(SaveDataHelper saveDataHelper, string saveDir = DEFAULT_SAVE_DIR)
+	{
+		// TODO
+		return WorkResult.Success;
+	}
+
+	/// <summary>
+	/// 保存存档
+	/// </summary>
+	/// <param name="saveDataHelper">要保存的存档的辅助类。</param>
+	/// <param name="saveDir">存档起始目录。</param>
+	/// <returns>新启动的<c>Task&lt;WorkResult&gt;</c>实例，亦可以从<c>SaveAccess.WorkingTask</c>属性获得</returns>
+	public static async Task<WorkResult> StoreSaveForGameAsync(SaveDataHelper saveDataHelper, string saveDir = DEFAULT_SAVE_DIR) //含等待方法，请勿在工作线程中使用它
+	{
+		if (IsMultiThreadWorking) WorkingTask.Wait();
+		WorkingTask = Task.Run(() => StoreSaveForGame(saveDataHelper, saveDir));
+		return await WorkingTask;
+	}
+	
+	/// <summary>
+	/// 加载给定游戏ID的最后存档，如果成功加载则可以通过<c>LoadedDataHelper</c>属性访问该存档，若失败则不会改动<c>LoadedDataHelper</c>。
 	/// 出于线程安全考虑，建议在所有情况下使用<c>LoadLatestSaveForGameAsync()</c>。本方法主要供<c>SaveAccess</c>工作线程使用。
 	/// </summary>
 	/// <param name="gameResource">要加载存档的游戏资源。</param>

@@ -52,14 +52,22 @@ layout_mode = 2
 size_flags_vertical = 3
 current_tab = 0
 
-[node name="Info" type="ScrollContainer" parent="MC/VBC/TC" unique_id=2035400453]
+[node name="Info" type="MarginContainer" parent="MC/VBC/TC" unique_id=1786937935]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+metadata/_tab_index = 0
+
+[node name="SC" type="ScrollContainer" parent="MC/VBC/TC/Info" unique_id=2035400453]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
-metadata/_tab_index = 0
 
-[node name="ItemDescription" type="Label" parent="MC/VBC/TC/Info" unique_id=1455292643]
+[node name="ItemDescription" type="Label" parent="MC/VBC/TC/Info/SC" unique_id=1455292643]
 layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 3
 text = "The description of this item."
 
@@ -77,9 +85,10 @@ metadata/_tab_index = 2
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-theme_override_constants/margin_left = 4
-theme_override_constants/margin_top = 4
-theme_override_constants/margin_right = 4
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
 
 [node name="VBC" type="VBoxContainer" parent="MC/VBC/TC/Discard/MC" unique_id=573914004]
 layout_mode = 2

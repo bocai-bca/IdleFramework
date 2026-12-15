@@ -10,6 +10,8 @@ alert.context.packed_ui_scene_not_specified,,"PackedUIScene not specified.\n","�
 alert.context.ui_scene_instantiation_error,,"UIScene instantiation error.\n","UI场景实例化出错。\n"
 alert.context.space_registry_object_is_null,,"A SpaceRegistryObject is null, ID = {0}.\n","一个空间注册表项为null，ID = {0}。\n"
 alert.context.item_registry_object_is_null,,"An ItemRegistryObject is null, ID = {0}.\n","一个物品注册表项为null，ID = {0}。\n"
+alert.context.item_set_registry_object_is_null,,"An object of ItemSetRegistry is null, ID = {0}.\n","一个物品集注册表项为null，ID = {0}。\n"
+alert.context.item_set_contains_an_unexist_item,,"The ItemSet with ID {0} contains an unexist item ID {1}.\n","ID为{0}的物品集含有一个不存在的物品ID {1}。\n"
 alert.context.recipe_registry_object_is_null,,"A RecipeRegistryObject is null, ID = {0}.\n","一个配方注册表项为null，ID = {0}。\n"
 alert.context.container_registry_object_is_null,,"A ContainerRegistryObject is null, ID = {0}.\n","一个容器注册表项为null，ID = {0}。\n"
 alert.context.container_registry_object_has_no_item_registered,,"A ContainerRegistryObject has no matched item registration, ID = {0}.\n","一个容器注册表项未没有相应物品注册，ID = {0}。\n"

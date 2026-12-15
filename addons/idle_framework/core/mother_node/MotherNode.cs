@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using Godot.Collections;
 using l10n = IdleFramework.Localization;
 
 namespace IdleFramework.Core;
@@ -183,7 +184,7 @@ public partial class MotherNode : Node
 	}
 	
 	/// <summary>
-	/// 初始化检测，检查本主节点实例的导出属性是否都已被填写，若有为<c>null</c>的则检测不通过
+	/// 初始化检测，检查本主节点实例的导出属性是否都已被填写，若有为<c>null</c>的则检测不通过。还会对游戏资源进行检查，并在出现错误时报告。
 	/// </summary>
 	/// <param name="alertMessage">检测不通过时的警告消息，已翻译</param>
 	/// <returns>检测通过与否</returns>
@@ -214,6 +215,21 @@ public partial class MotherNode : Node
 			{
 				if (registryObject != null) continue;
 				alertMessage += string.Format(l10n.Tr("alert.context.item_registry_object_is_null"), id);
+				result = false;
+			}
+			foreach ((string id, IDSetRegistryObject registryObject) in GameResource.ItemIDSetRegistry)
+			{
+				if (registryObject != null)
+				{
+					foreach (string itemId in registryObject.IDs)
+					{
+						if (GameResource.ItemRegistry.ContainsKey(itemId)) continue;
+						alertMessage += string.Format(l10n.Tr("alert.context.item_set_contains_an_unexist_item"), id, itemId);
+						result = false;
+					}
+					continue;
+				}
+				alertMessage += string.Format(l10n.Tr("alert.context.item_set_registry_object_is_null"), id);
 				result = false;
 			}
 			foreach ((string id, RecipeRegistryObject registryObject) in GameResource.RecipeRegistry)

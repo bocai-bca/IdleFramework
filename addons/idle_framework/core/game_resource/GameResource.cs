@@ -1,6 +1,7 @@
 using System.Diagnostics.Contracts;
 using Godot;
 using Godot.Collections;
+using Godot.NativeInterop;
 
 namespace IdleFramework.Core;
 
@@ -38,16 +39,22 @@ public partial class GameResource : IdleFrameworkResource
 	public Texture2D IconTexture { get; set; }
 	
 	/// <summary>
-	/// 空间注册表，在该列表中添加项即可注册空间，字典键为其id
+	/// 空间注册表，在该列表中添加项即可注册空间，字典键为其ID
 	/// </summary>
 	[Export, ExportGroup("Registries")]
 	public Dictionary<string, SpaceRegistryObject> SpaceRegistry { get; set; } = new();
 	
 	/// <summary>
-	/// 物品注册表，在该列表中添加项即可注册物品，字典键为其id
+	/// 物品注册表，在该列表中添加项即可注册物品，字典键为其ID。请勿以#开头，#开头是给物品ID集用的。
 	/// </summary>
 	[Export]
 	public Dictionary<string, ItemRegistryObject> ItemRegistry { get; set; } = new();
+	
+	/// <summary>
+	/// 物品ID集注册表，在该列表中添加项即可注册物品ID集，字典键为其ID。
+	/// </summary>
+	[Export]
+	public Dictionary<string, IDSetRegistryObject> ItemIDSetRegistry { get; set; } = new();
 	
 	/// <summary>
 	/// 配方注册表，在该列表中添加项即可注册配方，字典键为其id

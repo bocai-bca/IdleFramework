@@ -31,7 +31,7 @@ public partial class PopupTabItemDetail : PopupTabBase, IClassPackedScene
 			case NotificationSceneInstantiated:
 				NItemIcon = GetNode<TextureRect>("MC/VBC/HBC/ItemIcon");
 				NItemName = GetNode<Label>("MC/VBC/HBC/ItemName");
-				NItemDescription = GetNode<Label>("MC/VBC/TC/Info/ItemDescription");
+				NItemDescription = GetNode<Label>("MC/VBC/TC/Info/SC/ItemDescription");
 				NTabContainer = GetNode<TabContainer>("MC/VBC/TC");
 				NTabContainer.SetTabTitle(0, Localization.Tr("ui_scene_control.popup_tab_item_detail.info"));
 				NTabContainer.SetTabTitle(1, Localization.Tr("ui_scene_control.popup_tab_item_detail.transfer"));
