@@ -575,7 +575,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// 如果查找到的容器编组存在嵌套，则会递归进去进一步搜索物品。
 	/// </summary>
 	/// <param name="containerMixinGuid">要遍历的容器实例或容器编组的GUID。</param>
-	/// <param name="itemCountsForConsume">要消耗的物品的数量，键为物品ID，值为物品数量，0或负数的物品数量不会消耗对应物品，但会要求该物品可在遍历的容器实例或容器编组中存在(库存数量大于0)。</param>
+	/// <param name="itemCountsForConsume">要消耗的物品的数量，键为物品ID(允许使用物品ID集)，值为物品数量，0或负数的物品数量不会消耗对应物品，但会要求该物品可在遍历的容器实例或容器编组中存在(库存数量大于0)。</param>
 	/// <returns>是否成功消耗要求的物品数量。</returns>
 	public bool TryConsumeItemsForContainerMixin(Guid containerMixinGuid, Dictionary<string, long> itemCountsForConsume)
 	{
@@ -810,20 +810,71 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 			//检查物品是否满足
 			foreach ((string requiredItemId, long requiredItemCount) in itemCountsForConsume)
 			{
-				if (!containerData.ItemCounts.TryGetValue(requiredItemId, out long haveItemCount)) return false;
-				if (haveItemCount < requiredItemCount) return false;
+				if (requiredItemId.StartsWith('#'))
+				{
+					// 如果物品ID以#开头，意味着它是个物品ID集
+					string itemIdSetId = requiredItemId[1..];
+					if (!UsingGameResource.ItemIDSetRegistry.TryGetValue(itemIdSetId, out IDSetRegistryObject idSetRegistryObject))
+					{
+						LogTr.Error("log.error.save_data_helper.failed_to_get_item_id_set_registry_object_in_game_resource_for_item_id_set_id", itemIdSetId);
+						continue;
+					}
+					long itemsGot = idSetRegistryObject.IDs.Sum(consumeItemIdInSet => containerData.ItemCounts[consumeItemIdInSet]);
+					if (itemsGot < requiredItemCount) return false;
+				}
+				else
+				{
+					// 否则，意味着它只是个物品
+					if (!containerData.ItemCounts.TryGetValue(requiredItemId, out long haveItemCount)) return false;
+					if (haveItemCount < requiredItemCount) return false;
+				}
 			}
 			//消耗物品
 			foreach ((string requiredItemId, long requiredItemCount) in containerData.ItemCounts)
 			{
-				long removeItemCount = Math.Clamp(requiredItemCount, 0L, long.MaxValue);
-				containerData.ItemCounts[requiredItemId] -= removeItemCount;
-				//清除物品实例
-				if (!QueryGuidIsSpaceContainerSync(containerGuid, out _, out SpaceData spaceData)) continue;
-				if (!spaceData.InstanceItemGuids.TryGetValue(requiredItemId, out HashSet<Guid> guids)) continue;
-				List<Guid> guidsList = guids.ToList();
-				for (int i = 0; i < removeItemCount || guidsList.Count <= 0; i++) guidsList.RemoveAt(guidsList.Count - 1);
-				guids.IntersectWith(guidsList.ToHashSet());
+				if (requiredItemId.StartsWith('#'))
+				{
+					// 如果物品ID以#开头，意味着它是个物品ID集
+					string itemIdSetId = requiredItemId[1..];
+					if (!UsingGameResource.ItemIDSetRegistry.TryGetValue(itemIdSetId, out IDSetRegistryObject idSetRegistryObject))
+					{
+						LogTr.Error("log.error.save_data_helper.failed_to_get_item_id_set_registry_object_in_game_resource_for_item_id_set_id", itemIdSetId);
+						continue;
+					}
+					long itemCountForConsume = requiredItemCount;
+					foreach (string consumeItemIdInSet in idSetRegistryObject.IDs)
+					{
+						long maxConsumeOnThis = Math.Clamp(Math.Min(itemCountForConsume, containerData.ItemCounts[consumeItemIdInSet]), 0L, long.MaxValue);
+						if (maxConsumeOnThis == 0L) continue;
+						long countInThisContainer = containerData.ItemCounts[consumeItemIdInSet];
+						countInThisContainer -= maxConsumeOnThis;
+						if (countInThisContainer <= 0L) containerData.ItemCounts.Remove(consumeItemIdInSet);
+						else containerData.ItemCounts[consumeItemIdInSet] = countInThisContainer;
+						itemCountForConsume -= maxConsumeOnThis;
+						//清除物品实例
+						if (!QueryContainerDataIsSpaceContainerSync(containerData, out _, out SpaceData spaceData)) continue;
+						if (!spaceData.InstanceItemGuids.TryGetValue(requiredItemId, out HashSet<Guid> guids)) continue;
+						List<Guid> guidsList = guids.ToList();
+						for (int i = 0; i < maxConsumeOnThis || guidsList.Count <= 0; i++) guidsList.RemoveAt(guidsList.Count - 1);
+						guids.IntersectWith(guidsList.ToHashSet());
+					}
+				}
+				else
+				{
+					// 否则，它是一个普通物品
+					long maxConsumeOnThis = Math.Clamp(requiredItemCount, 0L, long.MaxValue); // 钳制在0及以上，防止减负数
+					if (maxConsumeOnThis == 0L) continue;
+					long countInThisContainer = containerData.ItemCounts[requiredItemId];
+					countInThisContainer -= maxConsumeOnThis;
+					if (countInThisContainer <= 0L) containerData.ItemCounts.Remove(requiredItemId);
+					else containerData.ItemCounts[requiredItemId] = countInThisContainer;
+					//清除物品实例
+					if (!QueryContainerDataIsSpaceContainerSync(containerData, out _, out SpaceData spaceData)) continue;
+					if (!spaceData.InstanceItemGuids.TryGetValue(requiredItemId, out HashSet<Guid> guids)) continue;
+					List<Guid> guidsList = guids.ToList();
+					for (int i = 0; i < maxConsumeOnThis || guidsList.Count <= 0; i++) guidsList.RemoveAt(guidsList.Count - 1);
+					guids.IntersectWith(guidsList.ToHashSet());
+				}
 			}
 		}
 		return true;
@@ -835,7 +886,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// 本方法不会对传入的容器数据做非<c>null</c>检测，请提前做好检测。
 	/// </summary>
 	/// <param name="containerData">要消耗物品的容器实例。</param>
-	/// <param name="itemCountsForConsume">要消耗的物品的数量，键为物品ID，值为物品数量，0或负数的物品数量不会消耗对应物品，但会要求该物品可在遍历的容器实例中存在(库存数量大于0)。</param>
+	/// <param name="itemCountsForConsume">要消耗的物品的数量，键为物品ID(允许使用物品ID集)，值为物品数量，0或负数的物品数量不会消耗对应物品，但会要求该物品可在遍历的容器实例中存在(库存数量大于0)。</param>
 	/// <returns>是否成功消耗要求的物品数量。</returns>
 	/// <remarks>本方法非线程安全设计，如果给定容器数据直接来自存档数据，请在外层做好互斥锁锁定。</remarks>
 	private bool tryConsumeItemsForContainerSync([DisallowNull] ContainerData containerData, Dictionary<string, long> itemCountsForConsume)
@@ -843,24 +894,71 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 		//检查物品是否满足
 		foreach ((string requiredItemId, long requiredItemCount) in itemCountsForConsume)
 		{
-			if (!containerData.ItemCounts.TryGetValue(requiredItemId, out long haveItemCount)) return false;
-			if (haveItemCount < requiredItemCount) return false;
+			if (requiredItemId.StartsWith('#'))
+			{
+				// 如果物品ID以#开头，意味着它是个物品ID集
+				string itemIdSetId = requiredItemId[1..];
+				if (!UsingGameResource.ItemIDSetRegistry.TryGetValue(itemIdSetId, out IDSetRegistryObject idSetRegistryObject))
+				{
+					LogTr.Error("log.error.save_data_helper.failed_to_get_item_id_set_registry_object_in_game_resource_for_item_id_set_id", itemIdSetId);
+					continue;
+				}
+				long itemsGot = idSetRegistryObject.IDs.Sum(consumeItemIdInSet => containerData.ItemCounts[consumeItemIdInSet]);
+				if (itemsGot < requiredItemCount) return false;
+			}
+			else
+			{
+				// 否则，意味着它只是个物品
+				if (!containerData.ItemCounts.TryGetValue(requiredItemId, out long haveItemCount)) return false;
+				if (haveItemCount < requiredItemCount) return false;
+			}
 		}
 		//消耗物品
 		foreach ((string requiredItemId, long requiredItemCount) in itemCountsForConsume)
 		{
-			long removeItemCount = Math.Clamp(requiredItemCount, 0L, long.MaxValue); // 钳制在0及以上，防止减负数
-			if (removeItemCount == 0L) continue;
-			long containerCount = containerData.ItemCounts[requiredItemId];
-			containerCount -= removeItemCount;
-			if (containerCount <= 0L) containerData.ItemCounts.Remove(requiredItemId);
-			else containerData.ItemCounts[requiredItemId] = containerCount;
-			//清除物品实例
-			if (!QueryContainerDataIsSpaceContainerSync(containerData, out _, out SpaceData spaceData)) continue;
-			if (!spaceData.InstanceItemGuids.TryGetValue(requiredItemId, out HashSet<Guid> guids)) continue;
-			List<Guid> guidsList = guids.ToList();
-			for (int i = 0; i < removeItemCount || guidsList.Count <= 0; i++) guidsList.RemoveAt(guidsList.Count - 1);
-			guids.IntersectWith(guidsList.ToHashSet());
+			if (requiredItemId.StartsWith('#'))
+			{
+				// 如果物品ID以#开头，意味着它是个物品ID集
+				string itemIdSetId = requiredItemId[1..];
+				if (!UsingGameResource.ItemIDSetRegistry.TryGetValue(itemIdSetId, out IDSetRegistryObject idSetRegistryObject))
+				{
+					LogTr.Error("log.error.save_data_helper.failed_to_get_item_id_set_registry_object_in_game_resource_for_item_id_set_id", itemIdSetId);
+					continue;
+				}
+				long itemCountForConsume = requiredItemCount;
+				foreach (string consumeItemIdInSet in idSetRegistryObject.IDs)
+				{
+					long maxConsumeOnThis = Math.Clamp(Math.Min(itemCountForConsume, containerData.ItemCounts[consumeItemIdInSet]), 0L, long.MaxValue);
+					if (maxConsumeOnThis == 0L) continue;
+					long countInThisContainer = containerData.ItemCounts[consumeItemIdInSet];
+					countInThisContainer -= maxConsumeOnThis;
+					if (countInThisContainer <= 0L) containerData.ItemCounts.Remove(consumeItemIdInSet);
+					else containerData.ItemCounts[consumeItemIdInSet] = countInThisContainer;
+					itemCountForConsume -= maxConsumeOnThis;
+					//清除物品实例
+					if (!QueryContainerDataIsSpaceContainerSync(containerData, out _, out SpaceData spaceData)) continue;
+					if (!spaceData.InstanceItemGuids.TryGetValue(requiredItemId, out HashSet<Guid> guids)) continue;
+					List<Guid> guidsList = guids.ToList();
+					for (int i = 0; i < maxConsumeOnThis || guidsList.Count <= 0; i++) guidsList.RemoveAt(guidsList.Count - 1);
+					guids.IntersectWith(guidsList.ToHashSet());
+				}
+			}
+			else
+			{
+				// 否则，它是一个普通物品
+				long maxConsumeOnThis = Math.Clamp(requiredItemCount, 0L, long.MaxValue); // 钳制在0及以上，防止减负数
+				if (maxConsumeOnThis == 0L) continue;
+				long countInThisContainer = containerData.ItemCounts[requiredItemId];
+				countInThisContainer -= maxConsumeOnThis;
+				if (countInThisContainer <= 0L) containerData.ItemCounts.Remove(requiredItemId);
+				else containerData.ItemCounts[requiredItemId] = countInThisContainer;
+				//清除物品实例
+				if (!QueryContainerDataIsSpaceContainerSync(containerData, out _, out SpaceData spaceData)) continue;
+				if (!spaceData.InstanceItemGuids.TryGetValue(requiredItemId, out HashSet<Guid> guids)) continue;
+				List<Guid> guidsList = guids.ToList();
+				for (int i = 0; i < maxConsumeOnThis || guidsList.Count <= 0; i++) guidsList.RemoveAt(guidsList.Count - 1);
+				guids.IntersectWith(guidsList.ToHashSet());
+			}
 		}
 		return true;
 	}
@@ -1094,7 +1192,25 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 				foreach (string consumeItemId in itemCountsForConsume.Keys)
 				{
 					itemCountsGot.TryAdd(consumeItemId, 0L);
-					itemCountsGot[consumeItemId] += leafContainer.ItemCounts[consumeItemId];
+					if (consumeItemId.StartsWith('#'))
+					{
+						// 如果物品ID以#开头，意味着它是个物品ID集
+						string itemIdSetId = consumeItemId[1..];
+						if (!UsingGameResource.ItemIDSetRegistry.TryGetValue(itemIdSetId, out IDSetRegistryObject idSetRegistryObject))
+						{
+							LogTr.Error("log.error.save_data_helper.failed_to_get_item_id_set_registry_object_in_game_resource_for_item_id_set_id", itemIdSetId);
+							continue;
+						}
+						foreach (string consumeItemIdInSet in idSetRegistryObject.IDs)
+						{
+							itemCountsGot[consumeItemId] += leafContainer.ItemCounts[consumeItemIdInSet];
+						}
+					}
+					else
+					{
+						// 否则，意味着它只是个物品
+						itemCountsGot[consumeItemId] += leafContainer.ItemCounts[consumeItemId];
+					}
 				}
 			}
 			if (itemCountsForConsume.Keys.Any(consumeItemId => itemCountsGot[consumeItemId] < itemCountsForConsume[consumeItemId])) return false;
@@ -1103,15 +1219,49 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 			{
 				foreach (string consumeItemId in itemCountsForConsume.Keys)
 				{
-					long maxConsumeOnThis = Math.Max(itemCountsGot[consumeItemId], leafContainer.ItemCounts[consumeItemId]);
-					leafContainer.ItemCounts[consumeItemId] -= maxConsumeOnThis;
-					itemCountsGot[consumeItemId] -= maxConsumeOnThis;
-					//清除物品实例
-					if (!QueryContainerDataIsSpaceContainerSync(leafContainer, out _, out SpaceData spaceData)) continue;
-					if (!spaceData.InstanceItemGuids.TryGetValue(consumeItemId, out HashSet<Guid> guids)) continue;
-					List<Guid> guidsList = guids.ToList();
-					for (int i = 0; i < maxConsumeOnThis || guidsList.Count <= 0; i++) guidsList.RemoveAt(guidsList.Count - 1);
-					guids.IntersectWith(guidsList.ToHashSet());
+					if (consumeItemId.StartsWith('#'))
+					{
+						// 如果物品ID以#开头，意味着它是个物品ID集
+						string itemIdSetId = consumeItemId[1..];
+						if (!UsingGameResource.ItemIDSetRegistry.TryGetValue(itemIdSetId, out IDSetRegistryObject idSetRegistryObject))
+						{
+							LogTr.Error("log.error.save_data_helper.failed_to_get_item_id_set_registry_object_in_game_resource_for_item_id_set_id", itemIdSetId);
+							continue;
+						}
+						foreach (string consumeItemIdInSet in idSetRegistryObject.IDs)
+						{
+							long maxConsumeOnThis = Math.Clamp(Math.Min(itemCountsGot[consumeItemId], leafContainer.ItemCounts[consumeItemIdInSet]), 0, long.MaxValue);
+							if (maxConsumeOnThis == 0L) continue;
+							long countInThisContainer = leafContainer.ItemCounts[consumeItemIdInSet];
+							countInThisContainer -= maxConsumeOnThis;
+							if (countInThisContainer <= 0L) leafContainer.ItemCounts.Remove(consumeItemIdInSet);
+							else leafContainer.ItemCounts[consumeItemIdInSet] = countInThisContainer;
+							itemCountsGot[consumeItemId] -= maxConsumeOnThis;
+							//清除物品实例
+							if (!QueryContainerDataIsSpaceContainerSync(leafContainer, out _, out SpaceData spaceData)) continue; //如果对应叶子容器不属于空间容器，则它的物品没有对应的物品实例，所以不需要也无法进行实例清除，这种情况属于一种游戏资源的设计失误。
+							if (!spaceData.InstanceItemGuids.TryGetValue(consumeItemIdInSet, out HashSet<Guid> guids)) continue;
+							List<Guid> guidsList = guids.ToList();
+							for (int i = 0; i < maxConsumeOnThis || guidsList.Count <= 0; i++) guidsList.RemoveAt(guidsList.Count - 1);
+							guids.IntersectWith(guidsList.ToHashSet());
+						}
+					}
+					else
+					{
+						// 否则，意味着它只是个物品
+						long maxConsumeOnThis = Math.Clamp(Math.Min(itemCountsGot[consumeItemId], leafContainer.ItemCounts[consumeItemId]), 0, long.MaxValue);
+						if (maxConsumeOnThis == 0L) continue;
+						long countInThisContainer = leafContainer.ItemCounts[consumeItemId];
+						countInThisContainer -= maxConsumeOnThis;
+						if (countInThisContainer <= 0L) leafContainer.ItemCounts.Remove(consumeItemId);
+						else leafContainer.ItemCounts[consumeItemId] = countInThisContainer;
+						itemCountsGot[consumeItemId] -= maxConsumeOnThis;
+						//清除物品实例
+						if (!QueryContainerDataIsSpaceContainerSync(leafContainer, out _, out SpaceData spaceData)) continue; //如果对应叶子容器不属于空间容器，则它的物品没有对应的物品实例，所以不需要也无法进行实例清除，这种情况属于一种游戏资源的设计失误。
+						if (!spaceData.InstanceItemGuids.TryGetValue(consumeItemId, out HashSet<Guid> guids)) continue;
+						List<Guid> guidsList = guids.ToList();
+						for (int i = 0; i < maxConsumeOnThis || guidsList.Count <= 0; i++) guidsList.RemoveAt(guidsList.Count - 1);
+						guids.IntersectWith(guidsList.ToHashSet());
+					}
 				}
 			}
 		}
@@ -1124,14 +1274,14 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// 本方法不会对传入的容器编组数据做非<c>null</c>检测，请提前做好检测。
 	/// </summary>
 	/// <param name="containerGroup">要消耗物品的容器编组实例。</param>
-	/// <param name="itemCountsForConsume">要消耗的物品的数量，键为物品ID，值为物品数量，0或负数的物品数量不会消耗对应物品，但会要求该物品可在遍历的容器实例中存在(库存数量大于0)。</param>
+	/// <param name="itemCountsForConsume">要消耗的物品的数量，键为物品ID(允许使用物品ID集)，值为物品数量，0或负数的物品数量不会消耗对应物品，但会要求该物品可在遍历的容器实例中存在(库存数量大于0)。</param>
 	/// <returns>是否成功消耗要求的物品数量。</returns>
 	/// <remarks>本方法非线程安全设计，如果给定容器数据直接来自存档数据，请在外层做好互斥锁锁定。</remarks>
 	public bool tryConsumeItemsForContainerGroupSync([DisallowNull] ContainerGroup containerGroup, Dictionary<string, long> itemCountsForConsume)
 	{
 		// 检查物品是否满足
-		Dictionary<string, long> itemCountsGot = [];
-		HashSet<ContainerData> leafContainers = [];
+		Dictionary<string, long> itemCountsGot = []; //建个字典，记录给定容器中收集到的对应物品或物品集的总数
+		HashSet<ContainerData> leafContainers = []; //给定容器编组中的所有叶子容器
 		foreach (Guid leafContainerGuid in containerGroup.Guids)
 		{
 			if (!GetContainerForGuidSync(leafContainerGuid, out ContainerData leafContainer, false)) continue;
@@ -1139,24 +1289,78 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 			foreach (string consumeItemId in itemCountsForConsume.Keys)
 			{
 				itemCountsGot.TryAdd(consumeItemId, 0L);
-				itemCountsGot[consumeItemId] += leafContainer.ItemCounts[consumeItemId];
+				if (consumeItemId.StartsWith('#'))
+				{
+					// 如果物品ID以#开头，意味着它是个物品ID集
+					string itemIdSetId = consumeItemId[1..];
+					if (!UsingGameResource.ItemIDSetRegistry.TryGetValue(itemIdSetId, out IDSetRegistryObject idSetRegistryObject))
+					{
+						LogTr.Error("log.error.save_data_helper.failed_to_get_item_id_set_registry_object_in_game_resource_for_item_id_set_id", itemIdSetId);
+						continue;
+					}
+					foreach (string consumeItemIdInSet in idSetRegistryObject.IDs)
+					{
+						itemCountsGot[consumeItemId] += leafContainer.ItemCounts[consumeItemIdInSet];
+					}
+				}
+				else
+				{
+					// 否则，意味着它只是个物品
+					itemCountsGot[consumeItemId] += leafContainer.ItemCounts[consumeItemId];
+				}
 			}
 		}
+		// 检测是否所有收集到的相应物品的数量都满足了要求的数量，如果没有则返回并报告失败
 		if (itemCountsForConsume.Keys.Any(consumeItemId => itemCountsGot[consumeItemId] < itemCountsForConsume[consumeItemId])) return false;
 		// 消耗物品
-		foreach (ContainerData leafContainer in leafContainers)
+		// 接下来，itemCountsGot表示还需扣除的相应物品的数量
+		foreach (ContainerData leafContainer in leafContainers) //遍历所有叶子容器
 		{
-			foreach (string consumeItemId in itemCountsForConsume.Keys)
+			foreach (string consumeItemId in itemCountsForConsume.Keys) //遍历所有要消耗的物品的ID(或者是物品集ID)
 			{
-				long maxConsumeOnThis = Math.Max(itemCountsGot[consumeItemId], leafContainer.ItemCounts[consumeItemId]);
-				leafContainer.ItemCounts[consumeItemId] -= maxConsumeOnThis;
-				itemCountsGot[consumeItemId] -= maxConsumeOnThis;
-				//清除物品实例
-				if (!QueryContainerDataIsSpaceContainerSync(leafContainer, out _, out SpaceData spaceData)) continue;
-				if (!spaceData.InstanceItemGuids.TryGetValue(consumeItemId, out HashSet<Guid> guids)) continue;
-				List<Guid> guidsList = guids.ToList();
-				for (int i = 0; i < maxConsumeOnThis || guidsList.Count <= 0; i++) guidsList.RemoveAt(guidsList.Count - 1);
-				guids.IntersectWith(guidsList.ToHashSet());
+				if (consumeItemId.StartsWith('#'))
+				{
+					// 如果物品ID以#开头，意味着它是个物品ID集
+					string itemIdSetId = consumeItemId[1..];
+					if (!UsingGameResource.ItemIDSetRegistry.TryGetValue(itemIdSetId, out IDSetRegistryObject idSetRegistryObject))
+					{
+						LogTr.Error("log.error.save_data_helper.failed_to_get_item_id_set_registry_object_in_game_resource_for_item_id_set_id", itemIdSetId);
+						continue;
+					}
+					foreach (string consumeItemIdInSet in idSetRegistryObject.IDs)
+					{
+						long maxConsumeOnThis = Math.Clamp(Math.Min(itemCountsGot[consumeItemId], leafContainer.ItemCounts[consumeItemIdInSet]), 0, long.MaxValue);
+						if (maxConsumeOnThis == 0L) continue;
+						long countInThisContainer = leafContainer.ItemCounts[consumeItemIdInSet];
+						countInThisContainer -= maxConsumeOnThis;
+						if (countInThisContainer <= 0L) leafContainer.ItemCounts.Remove(consumeItemIdInSet);
+						else leafContainer.ItemCounts[consumeItemIdInSet] = countInThisContainer;
+						itemCountsGot[consumeItemId] -= maxConsumeOnThis;
+						//清除物品实例
+						if (!QueryContainerDataIsSpaceContainerSync(leafContainer, out _, out SpaceData spaceData)) continue; //如果对应叶子容器不属于空间容器，则它的物品没有对应的物品实例，所以不需要也无法进行实例清除，这种情况属于一种游戏资源的设计失误。
+						if (!spaceData.InstanceItemGuids.TryGetValue(consumeItemIdInSet, out HashSet<Guid> guids)) continue;
+						List<Guid> guidsList = guids.ToList();
+						for (int i = 0; i < maxConsumeOnThis || guidsList.Count <= 0; i++) guidsList.RemoveAt(guidsList.Count - 1);
+						guids.IntersectWith(guidsList.ToHashSet());
+					}
+				}
+				else
+				{
+					// 否则，意味着它只是个物品
+					long maxConsumeOnThis = Math.Clamp(Math.Min(itemCountsGot[consumeItemId], leafContainer.ItemCounts[consumeItemId]), 0, long.MaxValue);
+					if (maxConsumeOnThis == 0L) continue;
+					long countInThisContainer = leafContainer.ItemCounts[consumeItemId];
+					countInThisContainer -= maxConsumeOnThis;
+					if (countInThisContainer <= 0L) leafContainer.ItemCounts.Remove(consumeItemId);
+					else leafContainer.ItemCounts[consumeItemId] = countInThisContainer;
+					itemCountsGot[consumeItemId] -= maxConsumeOnThis;
+					//清除物品实例
+					if (!QueryContainerDataIsSpaceContainerSync(leafContainer, out _, out SpaceData spaceData)) continue; //如果对应叶子容器不属于空间容器，则它的物品没有对应的物品实例，所以不需要也无法进行实例清除，这种情况属于一种游戏资源的设计失误。
+					if (!spaceData.InstanceItemGuids.TryGetValue(consumeItemId, out HashSet<Guid> guids)) continue;
+					List<Guid> guidsList = guids.ToList();
+					for (int i = 0; i < maxConsumeOnThis || guidsList.Count <= 0; i++) guidsList.RemoveAt(guidsList.Count - 1);
+					guids.IntersectWith(guidsList.ToHashSet());
+				}
 			}
 		}
 		return true;
