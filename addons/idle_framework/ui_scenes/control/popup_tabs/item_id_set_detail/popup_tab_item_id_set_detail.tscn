@@ -1,0 +1,81 @@
+[gd_scene format=3 uid="uid://c2y1mw8glghgv"]
+
+[ext_resource type="Script" uid="uid://ba70kaie5ssf7" path="res://addons/idle_framework/ui_scenes/control/popup_tabs/item_id_set_detail/PopupTabItemIdSetDetail.cs" id="1_fwchx"]
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_c0ktc"]
+size = Vector2(128, 128)
+
+[sub_resource type="LabelSettings" id="LabelSettings_gigt3"]
+font_size = 24
+
+[node name="PopupTab_ItemIdSetDetail" type="PanelContainer" unique_id=1708558112]
+custom_minimum_size = Vector2(256, 256)
+offset_right = 640.0
+offset_bottom = 480.0
+script = ExtResource("1_fwchx")
+
+[node name="MC" type="MarginContainer" parent="." unique_id=1963891744]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="VBC" type="VBoxContainer" parent="MC" unique_id=1838868816]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="HBC" type="HBoxContainer" parent="MC/VBC" unique_id=2051376569]
+layout_mode = 2
+alignment = 1
+
+[node name="ItemSetIcon" type="TextureRect" parent="MC/VBC/HBC" unique_id=258987878]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+texture = SubResource("PlaceholderTexture2D_c0ktc")
+expand_mode = 2
+stretch_mode = 5
+
+[node name="ItemSetName" type="Label" parent="MC/VBC/HBC" unique_id=1699887686]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 8
+size_flags_stretch_ratio = 3.0
+text = "ItemName"
+label_settings = SubResource("LabelSettings_gigt3")
+vertical_alignment = 1
+clip_text = true
+
+[node name="Content" type="VBoxContainer" parent="MC/VBC" unique_id=1601832462]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Description" type="ScrollContainer" parent="MC/VBC/Content" unique_id=966245581]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Label" type="Label" parent="MC/VBC/Content/Description" unique_id=6157095]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Description"
+autowrap_mode = 3
+
+[node name="ItemListText" type="Label" parent="MC/VBC/Content" unique_id=1094480739]
+layout_mode = 2
+text = "Item list"
+
+[node name="Items" type="ScrollContainer" parent="MC/VBC/Content" unique_id=1008657869]
+layout_mode = 2
+size_flags_horizontal = 17
+size_flags_vertical = 3
+size_flags_stretch_ratio = 2.0
+
+[node name="VBC" type="VBoxContainer" parent="MC/VBC/Content/Items" unique_id=2125157940]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CloseButton" type="Button" parent="MC/VBC" unique_id=259239398]
+layout_mode = 2
+size_flags_horizontal = 8
+text = "Close"

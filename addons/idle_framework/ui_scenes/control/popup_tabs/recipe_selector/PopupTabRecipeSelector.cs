@@ -5,6 +5,7 @@ using System.Linq;
 using Godot;
 using IdleFramework.Core;
 using IdleFramework.Global;
+using l10n = IdleFramework.Localization;
 
 namespace IdleFramework.UIScenes.Control;
 
@@ -64,37 +65,37 @@ public partial class PopupTabRecipeSelector : PopupTabBase, IClassPackedScene
 		{
 			case NotificationSceneInstantiated:
 				NMainTC = GetNode<TabContainer>("MC/TC");
-				NMainTC.SetTabTitle(0, Localization.Tr("ui_scene_control.popup_tab_recipe_selector.tab_title.select_recipe"));
-				NMainTC.SetTabTitle(1, Localization.Tr("ui_scene_control.popup_tab_recipe_selector.tab_title.queue"));
+				NMainTC.SetTabTitle(0, l10n.Tr("ui_scene_control.popup_tab_recipe_selector.tab_title.select_recipe"));
+				NMainTC.SetTabTitle(1, l10n.Tr("ui_scene_control.popup_tab_recipe_selector.tab_title.queue"));
 				NRecipeIcon = GetNode<TextureRect>("MC/TC/SelectRecipe/MC/VBC/HBC/RecipeIcon");
 				NRecipeName = GetNode<Label>("MC/TC/SelectRecipe/MC/VBC/HBC/RecipeName");
 				NRecipeDescription = GetNode<Label>("MC/TC/SelectRecipe/MC/VBC/Description/RecipeDescription");
 				NRecipeButtonsContainer = GetNode<VBoxContainer>("MC/TC/SelectRecipe//SC/RecipeButtonsContainer");
 				NDetailTabBar = GetNode<TabBar>("MC/TC/SelectRecipe/MC/VBC/RecipeDetail/TabBar");
-				NDetailTabBar.SetTabTitle(0, Localization.Tr("ui_scene_control.popup_tab_recipe_selector.ingredients"));
-				NDetailTabBar.SetTabTitle(1, Localization.Tr("ui_scene_control.popup_tab_recipe_selector.required_time"));
+				NDetailTabBar.SetTabTitle(0, l10n.Tr("ui_scene_control.popup_tab_recipe_selector.ingredients"));
+				NDetailTabBar.SetTabTitle(1, l10n.Tr("ui_scene_control.popup_tab_recipe_selector.required_time"));
 				NDetailTabBar.Connect(TabBar.SignalName.TabChanged, Callable.From<int>(OnDetailTabBarTabChanged));
 				NRequiredTimeText = GetNode<Label>("MC/TC/SelectRecipe/MC/VBC/RecipeDetail/SC/RequiredTimeText");
 				NDetailItemsScrollContainer = GetNode<ScrollContainer>("MC/TC/SelectRecipe/MC/VBC/RecipeDetail/SC");
 				NDetailItemsContainer = GetNode<VBoxContainer>("MC/TC/SelectRecipe/MC/VBC/RecipeDetail/SC/VBC");
 				NAddButton = GetNode<Button>("MC/TC/SelectRecipe/MC/VBC/BottonBar/AddButton");
-				NAddButton.Text = Localization.Tr("ui_scene_control.popup_tab_recipe_selector.add_to_queue");
+				NAddButton.Text = l10n.Tr("ui_scene_control.popup_tab_recipe_selector.add_to_queue");
 				NAddButton.Connect(BaseButton.SignalName.Pressed, Callable.From(OnAddToQueueButtonPressed));
 				NCloseButtonInSelectionPage = GetNode<Button>("MC/TC/SelectRecipe/MC/VBC/BottonBar/CloseButton");
-				NCloseButtonInSelectionPage.Text = Localization.Tr("ui_scene_control.close", "open/close");
+				NCloseButtonInSelectionPage.Text = l10n.Tr("ui_scene_control.close", "open/close");
 				NCloseButtonInSelectionPage.Connect(BaseButton.SignalName.Pressed, Callable.From(OnCloseButtonPressed));
 				NCloseButtonInQueuePage = GetNode<Button>("MC/TC/Queue/BottonBar/CloseButton");
-				NCloseButtonInQueuePage.Text = Localization.Tr("ui_scene_control.close", "open/close");
+				NCloseButtonInQueuePage.Text = l10n.Tr("ui_scene_control.close", "open/close");
 				NCloseButtonInQueuePage.Connect(BaseButton.SignalName.Pressed, Callable.From(OnCloseButtonPressed));
 				NCurrentProcessingText = GetNode<Label>("MC/TC/Queue/CurrentText");
-				NCurrentProcessingText.Text = Localization.Tr("ui_scene_control.popup_tab_recipe_selector.current_processing");
+				NCurrentProcessingText.Text = l10n.Tr("ui_scene_control.popup_tab_recipe_selector.current_processing");
 				NCancelAllButtonInQueuePage = GetNode<Button>("MC/TC/Queue/HBC/CancelAllButton");
 				NCancelAllButtonInQueuePage.Connect(BaseButton.SignalName.Pressed, Callable.From(OnCancelAllButtonPressed));
-				NCancelAllButtonInQueuePage.Text = Localization.Tr("ui_scene_control.popup_tab_recipe_selector.cancel_all");
+				NCancelAllButtonInQueuePage.Text = l10n.Tr("ui_scene_control.popup_tab_recipe_selector.cancel_all");
 				NCurrentProcessingRecipeQueueObject = GetNode<RecipeQueueObject>("MC/TC/Queue/RecipeQueueObject");
 				NCurrentProcessingRecipeQueueObject.Connect(RecipeQueueObject.SignalName.CancelButtonPressed, Callable.From<int>(OnCancelButtonPressed));
 				NQueueSizeText = GetNode<Label>("MC/TC/Queue/HBC/QueueSizeText");
-				NQueueSizeText.Text = string.Format(Localization.Tr("ui_scene_control.popup_tab_recipe_selector.queue_size_text"), "-", "-");
+				NQueueSizeText.Text = string.Format(l10n.Tr("ui_scene_control.popup_tab_recipe_selector.queue_size_text"), "-", "-");
 				NRecipeQueueObjectsContainer = GetNode<VBoxContainer>("MC/TC/Queue/RecipeQueue/VBC");
 				break;
 		}
@@ -128,7 +129,7 @@ public partial class PopupTabRecipeSelector : PopupTabBase, IClassPackedScene
 			if (loadedDataHelper.UsingGameResource.RecipeRegistry.TryGetValue(recipeId, out RecipeRegistryObject recipeRegistryObject))
 			{
 				recipeButton.Icon = recipeRegistryObject.IconTexture;
-				recipeButton.Text = Localization.Tr(recipeRegistryObject.NameKey);
+				recipeButton.Text = l10n.Tr(recipeRegistryObject.NameKey);
 			}
 			NRecipeButtonsContainer.AddChild(recipeButton);
 			NRecipeButtons[recipeId] = recipeButton;
@@ -145,14 +146,14 @@ public partial class PopupTabRecipeSelector : PopupTabBase, IClassPackedScene
 	
 	public override string GetTitleName()
 	{
-		return string.Format(Localization.Tr("ui_scene_control.popup_tab_title.recipe_selector"), SaveAccess.LoadedDataHelper.GetNameForInstance(factoryGuidCache, "ui_scene_control.lost_instance"));
+		return string.Format(l10n.Tr("ui_scene_control.popup_tab_title.recipe_selector"), SaveAccess.LoadedDataHelper.GetNameForInstance(factoryGuidCache, "ui_scene_control.lost_instance"));
 	}
 
 	public override void Update(SaveDataHelper saveDataHelper)
 	{
 		if (!saveDataHelper.GetFactoryForGuid(factoryGuidCache, out FactoryData factoryData))
 		{
-			Logger.LogError(string.Format(Localization.Tr("log.error.ui_scene_control_popup_tab_recipe_selector.failed_to_get_factory_data_from_guid"), factoryGuidCache.ToString()));
+			Logger.LogError(string.Format(l10n.Tr("log.error.ui_scene_control_popup_tab_recipe_selector.failed_to_get_factory_data_from_guid"), factoryGuidCache.ToString()));
 			return;
 		}
 		if (factoryData.WasWorking)
@@ -163,7 +164,7 @@ public partial class PopupTabRecipeSelector : PopupTabBase, IClassPackedScene
 			}
 			else
 			{
-				Logger.LogError(string.Format(Localization.Tr("log.error.ui_scene_control_popup_tab_recipe_selector.failed_to_get_recipe_registry_object_for_recipe_id"), factoryData.CurrentRecipe));
+				Logger.LogError(string.Format(l10n.Tr("log.error.ui_scene_control_popup_tab_recipe_selector.failed_to_get_recipe_registry_object_for_recipe_id"), factoryData.CurrentRecipe));
 				NCurrentProcessingRecipeQueueObject.SetRecipeLost();
 			}
 		}
@@ -184,7 +185,7 @@ public partial class PopupTabRecipeSelector : PopupTabBase, IClassPackedScene
 		if (factoryRegistryObjectCache.RecipeOrder is RecipeOrderStorable recipeOrderStorable)
 		{
 			NQueueSizeText.Text = string.Format(
-				Localization.Tr("ui_scene_control.popup_tab_recipe_selector.queue_size_text"),
+				l10n.Tr("ui_scene_control.popup_tab_recipe_selector.queue_size_text"),
 				i,
 				recipeOrderStorable.StoreSize == null ? "0" : recipeOrderStorable.StoreSize.NumberPreviewText
 				);
@@ -198,7 +199,7 @@ public partial class PopupTabRecipeSelector : PopupTabBase, IClassPackedScene
 			}
 			else
 			{
-				Logger.LogError(string.Format(Localization.Tr("log.error.ui_scene_control_popup_tab_recipe_selector.failed_to_get_recipe_registry_object_for_recipe_id"), factoryData.CurrentRecipe));
+				Logger.LogError(string.Format(l10n.Tr("log.error.ui_scene_control_popup_tab_recipe_selector.failed_to_get_recipe_registry_object_for_recipe_id"), factoryData.CurrentRecipe));
 				NRecipeQueueObjects[i].SetRecipeLost();
 			}
 			i++;
@@ -212,6 +213,7 @@ public partial class PopupTabRecipeSelector : PopupTabBase, IClassPackedScene
 	/// <param name="recipeRegistryObject">要切换到的配方的注册表项。</param>
 	public void SetDetailIngredients(RecipeRegistryObject recipeRegistryObject)
 	{
+		GameResource gameResource = SaveAccess.LoadedDataHelper.UsingGameResource;
 		NRequiredTimeText.Visible = false;
 		if (recipeRegistryObject == null)
 		{
@@ -235,17 +237,35 @@ public partial class PopupTabRecipeSelector : PopupTabBase, IClassPackedScene
 			ItemIconNameCount detailItem = NDetailItems[index];
 			detailItem.Visible = true;
 			detailItem.itemId = itemId;
-			if (SaveAccess.LoadedDataHelper.UsingGameResource.ItemRegistry.TryGetValue(itemId, out ItemRegistryObject itemRegistryObject))
+			if (itemId.StartsWith('#'))
 			{
-				// 能找到物品
-				detailItem.NItemButton.Text = Localization.Tr(itemRegistryObject.NameKey);
-				detailItem.NItemButton.Icon = itemRegistryObject.IconTexture;
+				if (gameResource.ItemIDSetRegistry.TryGetValue(itemId[1..], out IDSetRegistryObject idSetRegistryObject))
+				{
+					// 能找到物品ID集
+					detailItem.NItemButton.Text = l10n.Tr(idSetRegistryObject.NameKey);
+					detailItem.NItemButton.Icon = idSetRegistryObject.IconTexture;
+				}
+				else
+				{
+					// 不能找到物品ID集
+					detailItem.NItemButton.Text = itemId;
+					detailItem.NItemButton.Icon = new PlaceholderTexture2D();
+				}
 			}
 			else
 			{
-				// 不能找到物品
-				detailItem.NItemButton.Text = itemId;
-				detailItem.NItemButton.Icon = new PlaceholderTexture2D();
+				if (gameResource.ItemRegistry.TryGetValue(itemId, out ItemRegistryObject itemRegistryObject))
+				{
+					// 能找到物品
+					detailItem.NItemButton.Text = l10n.Tr(itemRegistryObject.NameKey);
+					detailItem.NItemButton.Icon = itemRegistryObject.IconTexture;
+				}
+				else
+				{
+					// 不能找到物品
+					detailItem.NItemButton.Text = itemId;
+					detailItem.NItemButton.Icon = new PlaceholderTexture2D();
+				}
 			}
 			detailItem.NCount.Text = countNumberProvider.NumberPreviewText;
 			index++;
@@ -268,10 +288,10 @@ public partial class PopupTabRecipeSelector : PopupTabBase, IClassPackedScene
 		}
 		NRequiredTimeText.Visible = true;
 		NRequiredTimeText.Text = 
-			Localization.Tr("ui_scene_control.popup_tab_recipe_selector.required_time_unit_tip") + "\n" +
-			Localization.Tr("ui_scene_control.popup_tab_recipe_selector.required_time_avg_tip") + "\n" +
+			l10n.Tr("ui_scene_control.popup_tab_recipe_selector.required_time_unit_tip") + "\n" +
+			l10n.Tr("ui_scene_control.popup_tab_recipe_selector.required_time_avg_tip") + "\n" +
 			recipeRegistryObject.RequiredSeconds.NumberPreviewAvg + "\n" +
-			Localization.Tr("ui_scene_control.popup_tab_recipe_selector.required_time_fully_tip") + "\n" +
+			l10n.Tr("ui_scene_control.popup_tab_recipe_selector.required_time_fully_tip") + "\n" +
 			recipeRegistryObject.RequiredSeconds.NumberPreviewText;
 	}
 
@@ -294,8 +314,8 @@ public partial class PopupTabRecipeSelector : PopupTabBase, IClassPackedScene
 		selectedRecipeId = recipeId;
 		if (!SaveAccess.LoadedDataHelper.UsingGameResource.RecipeRegistry.TryGetValue(recipeId, out RecipeRegistryObject recipeRegistryObject)) return;
 		NRecipeIcon.Texture = recipeRegistryObject.IconTexture;
-		NRecipeName.Text = Localization.Tr(recipeRegistryObject.NameKey);
-		NRecipeDescription.Text = Localization.Tr(recipeRegistryObject.LoreKey);
+		NRecipeName.Text = l10n.Tr(recipeRegistryObject.NameKey);
+		NRecipeDescription.Text = l10n.Tr(recipeRegistryObject.LoreKey);
 		recipeRegistryObjectCache = recipeRegistryObject;
 		OnDetailTabBarTabChanged(NDetailTabBar.CurrentTab);
 	}

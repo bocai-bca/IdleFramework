@@ -16,7 +16,7 @@ public partial class ItemIconNameCount : HBoxContainer, IClassPackedScene
 	public Label NCount;
 
 	/// <summary>
-	/// 该对象所代表的物品ID，用于当被点击时创建物品详细信息弹窗。
+	/// 该对象所代表的物品或物品ID集ID，用于当被点击时创建物品详细信息弹窗。
 	/// </summary>
 	public string itemId;
 
@@ -34,12 +34,21 @@ public partial class ItemIconNameCount : HBoxContainer, IClassPackedScene
 
 	public void OnButtonPressed()
 	{
-		Control.TabPopupInstance.TryOpenTabOrPullToAddIfUnexist("ItemDetail." + itemId, () =>
+		if (itemId.StartsWith('#')) Control.TabPopupInstance.TryOpenTabOrPullToAddIfUnexist($"ItemIdSetDetail.{itemId[1..]}", lItemIdSetDetailCreator);
+		else Control.TabPopupInstance.TryOpenTabOrPullToAddIfUnexist($"ItemDetail.{itemId}", lItemDetailCreator);
+		return;
+		PopupTabItemDetail lItemDetailCreator()
 		{
 			PopupTabItemDetail popupTabItemDetail = PopupTabItemDetail.Create();
 			popupTabItemDetail.SetContentForItemId(itemId);
 			return popupTabItemDetail;
-		});
+		}
+		PopupTabItemIdSetDetail lItemIdSetDetailCreator()
+		{
+			PopupTabItemIdSetDetail popupTabItemIdSetDetail = PopupTabItemIdSetDetail.Create();
+			popupTabItemIdSetDetail.SetContentForItemIdSetId(itemId[1..]);
+			return popupTabItemIdSetDetail;
+		}
 	}
 }
 #endif

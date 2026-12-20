@@ -70,6 +70,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 text = "The description of this item."
+autowrap_mode = 3
 
 [node name="Transfer" type="ScrollContainer" parent="MC/VBC/TC" unique_id=1207781863]
 visible = false

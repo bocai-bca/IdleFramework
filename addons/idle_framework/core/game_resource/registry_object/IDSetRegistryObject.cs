@@ -10,8 +10,28 @@ namespace IdleFramework.Core;
 public partial class IDSetRegistryObject: IdleFrameworkResource
 {
 	/// <summary>
+	/// ID集名称翻译键
+	/// </summary>
+	[Export]
+	[ExportGroup("Assets")]
+	public string NameKey { get; set; } = "";
+	
+	/// <summary>
+	/// 物品描述翻译键
+	/// </summary>
+	[Export]
+	public string LoreKey { get; set; } = "";
+	
+	/// <summary>
+	/// 图标纹理图
+	/// </summary>
+	[Export]
+	public Texture2D IconTexture { get; set; }
+	
+	/// <summary>
 	/// ID数组。
 	/// </summary>
 	[Export]
+	[ExportGroup("Data")]
 	public Array<string> IDs { get; set; } = [];
 }

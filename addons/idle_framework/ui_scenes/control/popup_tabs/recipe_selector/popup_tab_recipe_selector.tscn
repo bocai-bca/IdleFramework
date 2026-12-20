@@ -84,6 +84,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 text = "The description of this recipe."
+autowrap_mode = 3
 clip_text = true
 
 [node name="RecipeDetail" type="VBoxContainer" parent="MC/TC/SelectRecipe/MC/VBC" unique_id=902255630]
