@@ -27,7 +27,7 @@ public partial class Control : UIScene, IClassPackedScene
 	public readonly Dictionary<string, SpaceDetailArea> NSpaceDetailAreas = [];
 	public readonly Dictionary<string, SpaceButton> NSpaceButtons = [];
 	public PanelContainer NPopupContainer;
-	public Panel NUpdateStatusPoint;
+	public Button NUpdateStatusPoint;
 	public Button NContainerGroupManagementButton;
 	public Button NDebugMenuButton;
 
@@ -54,7 +54,7 @@ public partial class Control : UIScene, IClassPackedScene
 				TabPopupInstance = GetNode<TabPopup>("PopupContainer/TabPopup");
 				TabPopupInstance.Connect(TabPopup.SignalName.AddedTabs, Callable.From((string _) => OnPopupAddedTabs()));
 				TabPopupInstance.Connect(TabPopup.SignalName.TabsAllClosed, Callable.From(OnPopupTabsAllClosed));
-				NUpdateStatusPoint = GetNode<Panel>("VBC/BottomBar/HBC/UpdateStatusPoint");
+				NUpdateStatusPoint = GetNode<Button>("VBC/BottomBar/HBC/UpdateStatusPoint");
 				NContainerGroupManagementButton = GetNode<Button>("VBC/BottomBar/HBC/ContainerGroupManagementButton");
 				NContainerGroupManagementButton.Connect(BaseButton.SignalName.Pressed, Callable.From(OnGroupManagementButtonPressed));
 				NDebugMenuButton = GetNode<Button>("VBC/BottomBar/HBC/DebugMenu");

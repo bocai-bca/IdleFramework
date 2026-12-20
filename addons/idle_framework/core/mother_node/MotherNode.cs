@@ -1,6 +1,5 @@
 using System;
 using Godot;
-using Godot.Collections;
 using l10n = IdleFramework.Localization;
 
 namespace IdleFramework.Core;

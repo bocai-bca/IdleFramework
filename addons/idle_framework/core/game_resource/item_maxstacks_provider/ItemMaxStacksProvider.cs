@@ -43,14 +43,15 @@ public partial class ItemMaxStacksProvider : IdleFrameworkResource
 	/// </summary>
 	/// <param name="itemRegistry">物品注册表</param>
 	/// <param name="itemId">需要获取最大堆叠数量的物品ID</param>
+	/// <param name="callerGuid">调用者容器的GUID，用于传参给数值提供器。</param>
 	/// <exception cref="ArgumentOutOfRangeException">本提供器的Mode是无效值时抛出</exception>
 	/// <returns>该物品的最大堆叠数量</returns>
-	public long GetCountForItem(Dictionary<string, ItemRegistryObject> itemRegistry, string itemId)
+	public long GetCountForItem(Dictionary<string, ItemRegistryObject> itemRegistry, string itemId, Guid callerGuid)
 	{
 		if (!itemRegistry.TryGetValue(itemId, out ItemRegistryObject itemRegistryObject)) return 0L;
 		if (List.TryGetValue(itemId, out NumberProvider overrideStackNumberProvider))
 		{
-			return overrideStackNumberProvider.GetNumber();
+			return overrideStackNumberProvider.GetNumber(callerGuid);
 		}
 		return Mode switch
 		{
@@ -58,18 +59,5 @@ public partial class ItemMaxStacksProvider : IdleFrameworkResource
 			ProviderMode.SpecifiedOnly => 0L,
 			_ => throw new ArgumentOutOfRangeException(),
 		};
-	}
-
-	/// <summary>
-	/// 从本提供器中根据给定物品的ID获取其堆叠数量。将自动从主节点获取游戏资源，如果过程中失败将返回0，如果获取到的物品注册表中没有注册该物品，则无论本提供器的模式如何，都将返回0
-	/// 性能提示：
-	///		如果不嫌麻烦建议主动管理物品注册表的引用然后使用双参数重载，使用本重载可能会比双参数重载多耗费一点性能。本重载是设计给使用者编写脚本更简便用的。
-	/// </summary>
-	/// <param name="itemId">需要获取最大堆叠数量的物品ID</param>
-	/// <returns>该物品的最大堆叠数量</returns>
-	public long GetCountForItem(string itemId)
-	{
-		Dictionary<string, ItemRegistryObject> itemRegistry = MotherNode.Instance?.GameResource?.ItemRegistry;
-		return itemRegistry == null ? 0L : GetCountForItem(itemRegistry, itemId);
 	}
 }

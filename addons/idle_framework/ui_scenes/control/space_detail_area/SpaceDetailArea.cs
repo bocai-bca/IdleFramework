@@ -55,7 +55,7 @@ public partial class SpaceDetailArea : ScrollContainer, IClassPackedScene
 		NSpaceContainerItemContainer?.Update(saveDataHelper);
 		foreach (ContainerItemContainer containerItemContainer in NContainerItemContainers.Values) containerItemContainer.Update(saveDataHelper);
 		foreach (FactoryItemContainer factoryItemContainer in NFactoryItemContainers.Values) factoryItemContainer.Update(saveDataHelper);
-		NSpaceFactoryItemContainer.Update(saveDataHelper);
+		NSpaceFactoryItemContainer?.Update(saveDataHelper);
 	}
 
 	/// <summary>
@@ -65,8 +65,8 @@ public partial class SpaceDetailArea : ScrollContainer, IClassPackedScene
 	{
 		foreach (ContainerItemContainer containerItemContainer in NContainerItemContainers.Values) containerItemContainer.Fold();
 		foreach (FactoryItemContainer factoryItemContainer in NFactoryItemContainers.Values) factoryItemContainer.Fold();
-		NSpaceContainerItemContainer.Fold();
-		NSpaceFactoryItemContainer.Fold();
+		NSpaceContainerItemContainer?.Fold();
+		NSpaceFactoryItemContainer?.Fold();
 	}
 
 	/// <summary>
@@ -76,8 +76,8 @@ public partial class SpaceDetailArea : ScrollContainer, IClassPackedScene
 	{
 		foreach (ContainerItemContainer containerItemContainer in NContainerItemContainers.Values) containerItemContainer.Expand();
 		foreach (FactoryItemContainer factoryItemContainer in NFactoryItemContainers.Values) factoryItemContainer.Expand();
-		NSpaceContainerItemContainer.Expand();
-		NSpaceFactoryItemContainer.Expand();
+		NSpaceContainerItemContainer?.Expand();
+		NSpaceFactoryItemContainer?.Expand();
 	}
 
 	/// <summary>
@@ -103,7 +103,7 @@ public partial class SpaceDetailArea : ScrollContainer, IClassPackedScene
 			NContentContainer.AddChild(spaceContainerItemContainer);
 			spaceContainerItemContainer.FullyUpdate(saveDataHelper);
 		}
-		if (NSpaceFactoryItemContainer == null && saveDataHelper.GetSpaceFactoryGuidForSpace(SpaceId, out Guid spaceFactoryGuid))
+		if (NSpaceFactoryItemContainer == null && saveDataHelper.GetSpaceFactoryGuidForSpace(SpaceId, out Guid spaceFactoryGuid) && spaceFactoryGuid != Guid.Empty)
 		{
 			FactoryItemContainer factoryItemContainer = FactoryItemContainer.Create();
 			factoryItemContainer.FactoryGuid = spaceFactoryGuid;

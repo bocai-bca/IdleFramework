@@ -1,7 +1,6 @@
 using System.Diagnostics.Contracts;
 using Godot;
 using Godot.Collections;
-using Godot.NativeInterop;
 
 namespace IdleFramework.Core;
 

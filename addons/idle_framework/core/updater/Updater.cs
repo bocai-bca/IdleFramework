@@ -92,7 +92,7 @@ public static class Updater
 					helper.TryRunRecipeOrderForFactory(currentSpaceFactoryGuid, true); //尝试开始空间工厂
 					if (helper.GetFactoryForGuid(currentSpaceFactoryGuid, out FactoryData currentSpaceFactoryDuplicated) && currentSpaceFactoryDuplicated.WasWorking)
 					{
-						containerChanged = updateFactory(currentSpaceFactoryDuplicated, timeSpanTicksForMoveInRound, out InfiniteTaggedValue<long> currentMinimalTimeSpanTicksToNextSomethingChanging) || containerChanged;
+						containerChanged = updateFactory(currentSpaceFactoryGuid, currentSpaceFactoryDuplicated, timeSpanTicksForMoveInRound, out InfiniteTaggedValue<long> currentMinimalTimeSpanTicksToNextSomethingChanging) || containerChanged;
 						minimalTimeSpanTicksForContainerChange = InfiniteTaggedValue<long>.Min(minimalTimeSpanTicksForContainerChange, currentMinimalTimeSpanTicksToNextSomethingChanging);
 						helper.SetInstanceObject(currentSpaceFactoryDuplicated, currentSpaceFactoryGuid);
 					}
@@ -121,7 +121,7 @@ public static class Updater
 							continue;
 						}
 						//在这里更新这个工厂，使用timeSpanTicksAllowFactoriesToMoveOn让工厂推进，并结合情况修改wasContainerChanged和minimalTimeSpanTickToNextSomethingChanging
-						containerChanged = updateFactory(currentFactoryDuplicated, timeSpanTicksForMoveInRound, out InfiniteTaggedValue<long> currentMinimalTimeSpanTicksToNextSomethingChanging) || containerChanged;
+						containerChanged = updateFactory(currentFactoryGuid, currentFactoryDuplicated, timeSpanTicksForMoveInRound, out InfiniteTaggedValue<long> currentMinimalTimeSpanTicksToNextSomethingChanging) || containerChanged;
 						minimalTimeSpanTicksForContainerChange = InfiniteTaggedValue<long>.Min(minimalTimeSpanTicksForContainerChange, currentMinimalTimeSpanTicksToNextSomethingChanging);
 						helper.SetInstanceObject(currentFactoryDuplicated, currentFactoryGuid);
 					}
@@ -147,11 +147,12 @@ public static class Updater
 	/// <summary>
 	/// 内部专用，更新工厂
 	/// </summary>
+	/// <param name="factoryGuid">要更新的工厂GUID</param>
 	/// <param name="factoryData">要更新的工厂数据</param>
 	/// <param name="timeSpanTicksAllowFactoriesToMoveOn">允许该工厂向前推进的时间长度，单位为tick。</param>
 	/// <param name="minimalTimeSpanTicksToNextSomethingChanging">该工厂到达下一个状态变化(如产出材料)所需的时间长度，单位为tick。给予值时会遵循默认其他外在始终不会变化为前提，例如若一个工厂没有原料，则它返回的到达下一个状态变化的时间将是无限大。</param>
 	/// <returns>该工厂是否导致容器发生变化，为true则意味着更新器应当进行下一轮循环。</returns>
-	private static bool updateFactory([NotNull]FactoryData factoryData, InfiniteTaggedValue<long> timeSpanTicksAllowFactoriesToMoveOn, out InfiniteTaggedValue<long> minimalTimeSpanTicksToNextSomethingChanging)
+	private static bool updateFactory(Guid factoryGuid, [NotNull]FactoryData factoryData, InfiniteTaggedValue<long> timeSpanTicksAllowFactoriesToMoveOn, out InfiniteTaggedValue<long> minimalTimeSpanTicksToNextSomethingChanging)
 	{
 		SaveDataHelper helper = SaveDataHelperInHandle;
 		if (!helper.UsingGameResource.RecipeRegistry.TryGetValue(factoryData.CurrentRecipe, out RecipeRegistryObject recipeRegistryObject))
@@ -168,7 +169,7 @@ public static class Updater
 				if (!factoryData.IngredientsConsumed) //如果未扣除材料，则尝试扣除
 				{
 					Dictionary<string, long> itemGoingToConsume = [];
-					foreach ((string itemId, NumberProvider numberProvider) in recipeRegistryObject.Ingredients) itemGoingToConsume.TryAdd(itemId, numberProvider.GetNumber());
+					foreach ((string itemId, NumberProvider numberProvider) in recipeRegistryObject.Ingredients) itemGoingToConsume.TryAdd(itemId, numberProvider.GetNumber(factoryGuid));
 					if (helper.TryConsumeItemsForContainerMixin(factoryData.InputContainerGuid, itemGoingToConsume))
 					{
 						factoryData.IngredientsConsumed = true;
@@ -186,7 +187,7 @@ public static class Updater
 					if (recipeRegistryObject.Result != null)
 					{
 						Dictionary<string, long> itemGoingToAdd = [];
-						foreach ((string itemId, long count) in recipeRegistryObject.Result.GetLoot()) itemGoingToAdd[itemId] = count;
+						foreach ((string itemId, long count) in recipeRegistryObject.Result.GetLoot(factoryGuid)) itemGoingToAdd[itemId] = count;
 						containerChanged = helper.TryAddItemsForContainerMixin(factoryData.OutputContainerGuid, itemGoingToAdd);
 					}
 					factoryData.CurrentRecipe = string.Empty;

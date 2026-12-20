@@ -1,4 +1,5 @@
-﻿using Godot;
+﻿using System;
+using Godot;
 
 namespace IdleFramework.Core;
 
@@ -9,10 +10,11 @@ namespace IdleFramework.Core;
 public abstract partial class NumberProvider : IdleFrameworkResource
 {
 	/// <summary>
-	/// 获取值的抽象方法，需要在子类中实现
+	/// 获取值的抽象方法，需要在子类中实现。
 	/// </summary>
-	/// <returns>该数值提供器本次获取提供的值</returns>
-	public abstract long GetNumber();
+	/// <param name="guid">调用者GUID，可以通过其让数值提供器在存档数据中追溯调用者来源，寻找上下文的复杂数据来让数值提供器能够随环境变化其输出。</param>
+	/// <returns>该数值提供器本次获取提供的值。</returns>
+	public abstract long GetNumber(Guid guid);
 
 	/// <summary>
 	/// 该数值提供器的返回值的预期平均数值，需要保证可在任意线程调用，返回值不会变化。

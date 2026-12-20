@@ -11,7 +11,7 @@ namespace IdleFramework.Core;
 [GlobalClass]
 public partial class LootTableListPickOne: LootTable
 {
-	public override Dictionary<string, long> GetLoot()
+	public override Dictionary<string, long> GetLoot(Guid guid)
 	{
 		Dictionary<string, long> result = [];
 		if (Items.Count <= 0) return result;

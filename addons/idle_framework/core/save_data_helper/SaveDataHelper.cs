@@ -441,6 +441,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// <param name="spaceId">想要获取其空间工厂的空间的ID。</param>
 	/// <param name="spaceFactoryGuid">获取到的空间工厂GUID，如果未找到则返回<c>Guid.Empty</c>。</param>
 	/// <returns>成功与否。</returns>
+	/// <remarks>如果空间注册表项未定义空间工厂，在运行阶段该空间数据的工厂GUID为<c>Guid.Empty</c>，本方法在此时仍会返回<c>true</c>。</remarks>
 	public bool GetSpaceFactoryGuidForSpace(string spaceId, out Guid spaceFactoryGuid)
 	{
 		lock (_lock)
@@ -869,7 +870,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 					if (countInThisContainer <= 0L) containerData.ItemCounts.Remove(requiredItemId);
 					else containerData.ItemCounts[requiredItemId] = countInThisContainer;
 					//清除物品实例
-					if (!QueryContainerDataIsSpaceContainerSync(containerData, out _, out SpaceData spaceData)) continue;
+					if (!QueryContainerDataIsSpaceContainerSync(containerData, out _, out SpaceData spaceData)) continue; //如果对应叶子容器不属于空间容器，则它的物品没有对应的物品实例，所以不需要也无法进行实例清除，这种情况属于一种游戏资源的设计失误。
 					if (!spaceData.InstanceItemGuids.TryGetValue(requiredItemId, out HashSet<Guid> guids)) continue;
 					List<Guid> guidsList = guids.ToList();
 					for (int i = 0; i < maxConsumeOnThis || guidsList.Count <= 0; i++) guidsList.RemoveAt(guidsList.Count - 1);
@@ -953,7 +954,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 				if (countInThisContainer <= 0L) containerData.ItemCounts.Remove(requiredItemId);
 				else containerData.ItemCounts[requiredItemId] = countInThisContainer;
 				//清除物品实例
-				if (!QueryContainerDataIsSpaceContainerSync(containerData, out _, out SpaceData spaceData)) continue;
+				if (!QueryContainerDataIsSpaceContainerSync(containerData, out _, out SpaceData spaceData)) continue; //如果对应叶子容器不属于空间容器，则它的物品没有对应的物品实例，所以不需要也无法进行实例清除，这种情况属于一种游戏资源的设计失误。
 				if (!spaceData.InstanceItemGuids.TryGetValue(requiredItemId, out HashSet<Guid> guids)) continue;
 				List<Guid> guidsList = guids.ToList();
 				for (int i = 0; i < maxConsumeOnThis || guidsList.Count <= 0; i++) guidsList.RemoveAt(guidsList.Count - 1);
@@ -988,7 +989,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 				if (!UsingSaveData.ContainerDatas.TryGetValue(containerGuid, out ContainerData containerData)) return false;
 				foreach ((string addItemId, long addItemCount) in itemCountsForAdd)
 				{
-					long maxStackThisItem = spaceRegistryObject.ItemMaxStacks.GetCountForItem(UsingGameResource.ItemRegistry, addItemId);
+					long maxStackThisItem = spaceRegistryObject.ItemMaxStacks.GetCountForItem(UsingGameResource.ItemRegistry, addItemId, containerGuid);
 					containerData.ItemCounts.TryAdd(addItemId, 0);
 					long maxAddThisItem = maxStackThisItem - containerData.ItemCounts[addItemId];
 					long itemAddCountActually = Math.Min(addItemCount, maxAddThisItem);
@@ -1043,7 +1044,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 			if (!UsingSaveData.ContainerDatas.TryGetValue(containerGuid, out ContainerData containerData)) return false;
 			foreach ((string addItemId, long addItemCount) in itemCountsForAdd)
 			{
-				long maxStackThisItem = containerRegistryObject.ItemMaxStacks.GetCountForItem(UsingGameResource.ItemRegistry, addItemId);
+				long maxStackThisItem = containerRegistryObject.ItemMaxStacks.GetCountForItem(UsingGameResource.ItemRegistry, addItemId, containerGuid);
 				long maxAddThisItem = maxStackThisItem - containerData.ItemCounts[addItemId];
 				containerData.ItemCounts[addItemId] += Math.Min(addItemCount, maxAddThisItem);
 			}
@@ -1076,7 +1077,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 			foreach ((string addItemId, long addItemCount) in itemCountsForAdd)
 			{
 				if (addItemCount <= 0L) continue;
-				long maxStackThisItem = spaceRegistryObject.ItemMaxStacks.GetCountForItem(UsingGameResource.ItemRegistry, addItemId);
+				long maxStackThisItem = spaceRegistryObject.ItemMaxStacks.GetCountForItem(UsingGameResource.ItemRegistry, addItemId, containerGuid);
 				containerData.ItemCounts.TryAdd(addItemId, 0);
 				long maxAddThisItem = maxStackThisItem - containerData.ItemCounts[addItemId];
 				long itemAddCountActually = Math.Min(addItemCount, maxAddThisItem);
@@ -1130,7 +1131,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 			if (!UsingSaveData.ContainerDatas.TryGetValue(containerGuid, out ContainerData containerData)) return false;
 			foreach ((string addItemId, long addItemCount) in itemCountsForAdd)
 			{
-				long maxStackThisItem = containerRegistryObject.ItemMaxStacks.GetCountForItem(UsingGameResource.ItemRegistry, addItemId);
+				long maxStackThisItem = containerRegistryObject.ItemMaxStacks.GetCountForItem(UsingGameResource.ItemRegistry, addItemId, containerGuid);
 				long maxAddThisItem = maxStackThisItem - containerData.ItemCounts[addItemId];
 				containerData.ItemCounts[addItemId] += Math.Min(addItemCount, maxAddThisItem);
 			}
@@ -1443,7 +1444,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 				long storeSize = 0;
 				if (recipeOrderStorable.StoreSize is not null)
 				{
-					storeSize = recipeOrderStorable.StoreSize.GetNumber();
+					storeSize = recipeOrderStorable.StoreSize.GetNumber(factoryGuid);
 				}
 				if (factoryData.RecipeOrderData.DataQueueString.Count >= storeSize)
 				{
@@ -1501,7 +1502,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 		lock (_lock)
 		{
 			if (!UsingSaveData.FactoryDatas.TryGetValue(factoryGuid, out FactoryData factoryData)) return false;
-			return setRecipeForFactoryData(factoryData, recipeId);
+			return setRecipeForFactoryData(factoryGuid, factoryData, recipeId);
 		}
 	}
 
@@ -1524,7 +1525,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 			}
 			if (factoryRegistryObject.RecipeOrder is not { } recipeOrder) return false;
 			string recipeId = recipeOrder.PullRecipe(factoryData.RecipeOrderData.DataListLong, factoryData.RecipeOrderData.DataQueueString);
-			return string.IsNullOrEmpty(recipeId) || setRecipeForFactoryData(factoryData, recipeId);
+			return string.IsNullOrEmpty(recipeId) || setRecipeForFactoryData(factoryGuid, factoryData, recipeId);
 		}
 	}
 
@@ -1608,10 +1609,11 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// <summary>
 	/// 内部专用-直接给工厂数据设置配方。
 	/// </summary>
+	/// <param name="factoryGuid">要设置配方的工厂GUID。</param>
 	/// <param name="factoryData">要设置配方的工厂数据。</param>
 	/// <param name="recipeId">要设置为的配方ID。</param>
 	/// <returns>是否成功设置，如果给定配方符合原本已有的配方也将返回<c>true</c>。</returns>
-	private bool setRecipeForFactoryData(FactoryData factoryData, string recipeId)
+	private bool setRecipeForFactoryData(Guid factoryGuid, FactoryData factoryData, string recipeId)
 	{
 		// 设置配方
 		if (recipeId == string.Empty || recipeId == factoryData.CurrentRecipe)
@@ -1627,7 +1629,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 		factoryData.CurrentRecipe = recipeId;
 		factoryData.RecipeStartTime = DateTime.UtcNow;
 		factoryData.RecipeWorkedTicks = 0L;
-		factoryData.RecipeRequiredTicks = recipeRegistryObject.RequiredSeconds.GetNumber() * TimeSpan.TicksPerSecond;
+		factoryData.RecipeRequiredTicks = recipeRegistryObject.RequiredSeconds.GetNumber(factoryGuid) * TimeSpan.TicksPerSecond;
 		factoryData.IngredientsConsumed = false;
 		return true;
 	}

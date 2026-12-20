@@ -1,4 +1,5 @@
-﻿using Godot;
+﻿using System;
+using Godot;
 
 namespace IdleFramework.Core;
 
@@ -20,7 +21,7 @@ public partial class NumberProviderConstant : NumberProvider
 	/// GetValue()的实现
 	/// </summary>
 	/// <returns>返回Value属性的值</returns>
-	public override long GetNumber()
+	public override long GetNumber(Guid guid)
 	{
 		return Number;
 	}

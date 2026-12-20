@@ -12,7 +12,7 @@ namespace IdleFramework.Core;
 [GlobalClass]
 public partial class LootTablePoolRoll: LootTable
 {
-	public override Dictionary<string, long> GetLoot()
+	public override Dictionary<string, long> GetLoot(Guid guid)
 	{
 		if (recursionLock)
 		{
@@ -23,7 +23,7 @@ public partial class LootTablePoolRoll: LootTable
 		Dictionary<string, long> result = []; // 创建结果表，键代表物品ID，值代表数量
 		try
 		{
-			long rollTimes = Roll?.GetNumber() ?? 0L; // 计算抽取轮数
+			long rollTimes = Roll?.GetNumber(guid) ?? 0L; // 计算抽取轮数
 			bool[] rejectDuplicate = new bool[PoolEntries.Count]; // 已抽到的项目的表，索引与PoolEntries一一对应
 			long[] weightTable = new long[PoolEntries.Count]; // 创建用于每一轮抽取的权重表
 			for (; rollTimes > 0; rollTimes--) // 遍历抽取轮数次
@@ -41,7 +41,7 @@ public partial class LootTablePoolRoll: LootTable
 						Logger.LogError(string.Format(Localization.Tr("log.error.loot_table_pool_roll.the_weight_of_a_pool_entry_is_null"), i));
 						continue;
 					}
-					weightTable[i] = rejectDuplicate[i] ? 0L : Math.Clamp(currentPoolEntry.Weight.GetNumber(), 0L, long.MaxValue); // 写入权重表，如果该项已被抽取到且该项不允许重复抽取，则权重设为0
+					weightTable[i] = rejectDuplicate[i] ? 0L : Math.Clamp(currentPoolEntry.Weight.GetNumber(guid), 0L, long.MaxValue); // 写入权重表，如果该项已被抽取到且该项不允许重复抽取，则权重设为0
 				}
 				int currentRoll = weightTable.RandomWeighted(Random.Shared); // 抽
 				if (!PoolEntries[currentRoll].AllowDuplicates) rejectDuplicate[currentRoll] = true; // 如果对应项不允许被重复抽，则对该项标记上
@@ -51,7 +51,7 @@ public partial class LootTablePoolRoll: LootTable
 					Logger.LogError(string.Format(Localization.Tr("log.error.loot_table_pool_roll.the_loot_table_of_a_pool_entry_is_null"), currentRoll));
 					continue;
 				}
-				foreach ((string itemId, long itemCount) in rolledLootTable.GetLoot())
+				foreach ((string itemId, long itemCount) in rolledLootTable.GetLoot(guid))
 				{
 					result.TryAdd(itemId, 0L);
 					result[itemId] += itemCount;

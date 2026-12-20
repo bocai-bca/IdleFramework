@@ -20,7 +20,7 @@ public partial class NumberProviderSum : NumberProvider
 	[ExportGroup("Data")]
 	public Array<NumberProvider> SumList { get; set; }
 	
-	public override long GetNumber()
+	public override long GetNumber(Guid guid)
 	{
 		if (recursionLock)
 		{
@@ -31,7 +31,7 @@ public partial class NumberProviderSum : NumberProvider
 		long result;
 		try
 		{
-			result = SumList.Sum(provider => provider.GetNumber());
+			result = SumList.Sum(provider => provider.GetNumber(guid));
 		}
 		catch (OverflowException)
 		{
