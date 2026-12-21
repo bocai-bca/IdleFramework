@@ -1,4 +1,18 @@
 [gd_resource type="Theme" format=3 uid="uid://c2r8vuysvnv0s"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_47ace"]
+bg_color = Color(0.24, 0.24, 0.24, 1)
+border_width_top = 4
+border_width_bottom = 4
+border_color = Color(0.24, 0.24, 0.24, 0)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+expand_margin_left = 1.0
+expand_margin_right = 1.0
+
 [resource]
 default_font_size = 18
+VSeparator/constants/separation = 8
+VSeparator/styles/separator = SubResource("StyleBoxFlat_47ace")

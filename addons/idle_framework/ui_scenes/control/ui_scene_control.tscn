@@ -6,39 +6,14 @@
 [ext_resource type="Script" uid="uid://daltv7k37o6ku" path="res://addons/idle_framework/ui_scenes/control/tab_popup/TabPopup.cs" id="3_hqrys"]
 [ext_resource type="Translation" uid="uid://c7qjruf2q6a3r" path="res://addons/idle_framework/ui_scenes/control/lang/ui_scene.zh.translation" id="4_356ro"]
 
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_wvjk3"]
-size = Vector2(128, 128)
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_genp7"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kkbae"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cbdvs"]
 bg_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 32
-corner_radius_top_right = 32
-corner_radius_bottom_right = 32
-corner_radius_bottom_left = 32
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tvp36"]
-bg_color = Color(0, 0, 0, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 32
-corner_radius_top_right = 32
-corner_radius_bottom_right = 32
-corner_radius_bottom_left = 32
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0j3od"]
-bg_color = Color(0.5, 0.5, 0.5, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 32
-corner_radius_top_right = 32
-corner_radius_bottom_right = 32
-corner_radius_bottom_left = 32
+corner_radius_top_left = 21
+corner_radius_top_right = 21
+corner_radius_bottom_right = 21
+corner_radius_bottom_left = 21
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_c0ktc"]
 bg_color = Color(0, 0, 0, 0.49803922)
@@ -79,21 +54,41 @@ layout_mode = 2
 [node name="VBC" type="HBoxContainer" parent="VBC/TopBar" unique_id=567565285]
 layout_mode = 2
 
-[node name="Icon" type="TextureRect" parent="VBC/TopBar/VBC" unique_id=818754469]
+[node name="Icon" type="TextureRect" parent="VBC/TopBar/VBC" unique_id=1984492430]
 layout_mode = 2
-texture = SubResource("PlaceholderTexture2D_wvjk3")
+texture = SubResource("PlaceholderTexture2D_genp7")
 expand_mode = 2
-stretch_mode = 5
+stretch_mode = 4
 
-[node name="Name" type="Label" parent="VBC/TopBar/VBC" unique_id=1416349804]
+[node name="Name" type="Label" parent="VBC/TopBar/VBC" unique_id=1624610248]
 layout_mode = 2
-text = "GameTitle"
-vertical_alignment = 1
+text = "GameName"
+
+[node name="VS0" type="VSeparator" parent="VBC/TopBar/VBC" unique_id=1626511187]
+layout_mode = 2
+
+[node name="GameButton" type="Button" parent="VBC/TopBar/VBC" unique_id=1668436047]
+layout_mode = 2
+text = "Game"
+
+[node name="SaveButton" type="Button" parent="VBC/TopBar/VBC" unique_id=807583114]
+layout_mode = 2
+text = "Save"
+alignment = 0
+expand_icon = true
+
+[node name="PerformanceButton" type="Button" parent="VBC/TopBar/VBC" unique_id=1165067026]
+layout_mode = 2
+text = "Performance"
+
+[node name="VS1" type="VSeparator" parent="VBC/TopBar/VBC" unique_id=392574053]
+layout_mode = 2
 
 [node name="PinnedItemsBar" type="HBoxContainer" parent="VBC/TopBar/VBC" unique_id=2050508808]
 clip_contents = true
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 3.0
 alignment = 2
 
 [node name="MainSpace" type="HSplitContainer" parent="VBC" unique_id=1903583451]
@@ -129,18 +124,17 @@ layout_mode = 2
 [node name="HBC" type="HBoxContainer" parent="VBC/BottomBar" unique_id=2041024412]
 layout_mode = 2
 
-[node name="UpdateStatusPoint" type="Button" parent="VBC/BottomBar/HBC" unique_id=1062387676]
+[node name="UpdateStatusPoint" type="Panel" parent="VBC/BottomBar/HBC" unique_id=1448409548]
 custom_minimum_size = Vector2(32, 0)
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_kkbae")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_tvp36")
-theme_override_styles/hover = SubResource("StyleBoxFlat_0j3od")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_0j3od")
-theme_override_styles/focus = SubResource("StyleBoxFlat_0j3od")
+theme_override_styles/panel = SubResource("StyleBoxFlat_cbdvs")
 
 [node name="Control" type="Control" parent="VBC/BottomBar/HBC" unique_id=1640914155]
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="VS" type="VSeparator" parent="VBC/BottomBar/HBC" unique_id=1611055839]
+layout_mode = 2
 
 [node name="ContainerGroupManagementButton" type="Button" parent="VBC/BottomBar/HBC" unique_id=416931186]
 layout_mode = 2

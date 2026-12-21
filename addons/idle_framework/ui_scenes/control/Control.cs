@@ -19,7 +19,10 @@ public partial class Control : UIScene, IClassPackedScene
 	public override Vector2I WindowMinSize => new(960, 720);
 
 	public TextureRect NTopBar_Icon;
-	public Label NTopBar_GameTitle;
+	public Label NTopBar_GameName;
+	public Button NTopBar_GameButton;
+	public Button NTopBar_SaveButton;
+	public Button NTopBar_PerformanceButton;
 	public HBoxContainer NTopBar_PinnedItemsBar;
 	public readonly Dictionary<string, PinnedItem> NPinnedItems = [];
 	public VBoxContainer NMainSpace_SpaceButtons;
@@ -27,7 +30,7 @@ public partial class Control : UIScene, IClassPackedScene
 	public readonly Dictionary<string, SpaceDetailArea> NSpaceDetailAreas = [];
 	public readonly Dictionary<string, SpaceButton> NSpaceButtons = [];
 	public PanelContainer NPopupContainer;
-	public Button NUpdateStatusPoint;
+	public Panel NUpdateStatusPoint;
 	public Button NContainerGroupManagementButton;
 	public Button NDebugMenuButton;
 
@@ -46,7 +49,13 @@ public partial class Control : UIScene, IClassPackedScene
 		{
 			case (int)NotificationSceneInstantiated:
 				NTopBar_Icon = GetNode<TextureRect>("VBC/TopBar/VBC/Icon");
-				NTopBar_GameTitle = GetNode<Label>("VBC/TopBar/VBC/Name");
+				NTopBar_GameName = GetNode<Label>("VBC/TopBar/VBC/Name");
+				NTopBar_GameButton = GetNode<Button>("VBC/TopBar/VBC/GameButton");
+				NTopBar_GameButton.Connect(BaseButton.SignalName.Pressed, Callable.From(OnGameButtonPressed));
+				NTopBar_SaveButton = GetNode<Button>("VBC/TopBar/VBC/SaveButton");
+				NTopBar_SaveButton.Connect(BaseButton.SignalName.Pressed, Callable.From(OnSaveButtonPressed));
+				NTopBar_PerformanceButton = GetNode<Button>("VBC/TopBar/VBC/PerformanceButton");
+				NTopBar_PerformanceButton.Connect(BaseButton.SignalName.Pressed, Callable.From(OnPerformanceButtonPressed));
 				NTopBar_PinnedItemsBar = GetNode<HBoxContainer>("VBC/TopBar/VBC/PinnedItemsBar");
 				NMainSpace_SpaceButtons = GetNode<VBoxContainer>("VBC/MainSpace/SideBar/SC/SpaceButtons");
 				NMainSpace_DetailArea = GetNode<PanelContainer>("VBC/MainSpace/DetailArea");
@@ -54,7 +63,7 @@ public partial class Control : UIScene, IClassPackedScene
 				TabPopupInstance = GetNode<TabPopup>("PopupContainer/TabPopup");
 				TabPopupInstance.Connect(TabPopup.SignalName.AddedTabs, Callable.From((string _) => OnPopupAddedTabs()));
 				TabPopupInstance.Connect(TabPopup.SignalName.TabsAllClosed, Callable.From(OnPopupTabsAllClosed));
-				NUpdateStatusPoint = GetNode<Button>("VBC/BottomBar/HBC/UpdateStatusPoint");
+				NUpdateStatusPoint = GetNode<Panel>("VBC/BottomBar/HBC/UpdateStatusPoint");
 				NContainerGroupManagementButton = GetNode<Button>("VBC/BottomBar/HBC/ContainerGroupManagementButton");
 				NContainerGroupManagementButton.Connect(BaseButton.SignalName.Pressed, Callable.From(OnGroupManagementButtonPressed));
 				NDebugMenuButton = GetNode<Button>("VBC/BottomBar/HBC/DebugMenu");
@@ -62,6 +71,9 @@ public partial class Control : UIScene, IClassPackedScene
 				NDebugMenuButton.Visible = OS.GetCmdlineUserArgs().Contains("++debug");
 				break;
 			case (int)NotificationEnterTree:
+				NTopBar_GameButton.Text = l10n.Tr("ui_scene_control.game");
+				NTopBar_SaveButton.Text = l10n.Tr("ui_scene_control.save", "noun");
+				NTopBar_PerformanceButton.Text = l10n.Tr("ui_scene_control.performance");
 				NContainerGroupManagementButton.Text = l10n.Tr("ui_scene_control.container_group_management");
 				NDebugMenuButton.Text = l10n.Tr("ui_scene_control.debug_menu");
 				break;
@@ -81,8 +93,8 @@ public partial class Control : UIScene, IClassPackedScene
 	public override void OnGameResourceReady()
 	{
 		GameResource gameResource = MotherNode.Instance.GameResource;
-		NTopBar_GameTitle.Text = l10n.Tr(gameResource.NameKey);
 		NTopBar_Icon.Texture = gameResource.IconTexture;
+		NTopBar_GameName.Text = l10n.Tr(gameResource.NameKey);
 		foreach ((string spaceId, SpaceRegistryObject spaceRegistryObject) in gameResource.SpaceRegistry)
 		{
 			SpaceButton spaceButton = SpaceButton.Create();
@@ -142,6 +154,21 @@ public partial class Control : UIScene, IClassPackedScene
 	public static void OnDebugMenuButtonPressed()
 	{
 		TabPopupInstance.TryOpenTabOrPullToAddIfUnexist("DebugMenu", PopupTabDebugMenu.Create);
+	}
+
+	public void OnGameButtonPressed()
+	{
+		
+	}
+	
+	public void OnSaveButtonPressed()
+	{
+		
+	}
+
+	public void OnPerformanceButtonPressed()
+	{
+		
 	}
 }
 #endif
