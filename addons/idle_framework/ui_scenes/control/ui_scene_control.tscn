@@ -73,7 +73,7 @@ text = "Game"
 
 [node name="SaveButton" type="Button" parent="VBC/TopBar/VBC" unique_id=807583114]
 layout_mode = 2
-text = "Save"
+text = "Saves"
 alignment = 0
 expand_icon = true
 

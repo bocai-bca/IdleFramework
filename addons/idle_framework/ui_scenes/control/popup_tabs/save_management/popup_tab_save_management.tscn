@@ -1,0 +1,116 @@
+[gd_scene format=3 uid="uid://dcbqeo0s4q00x"]
+
+[ext_resource type="StyleBox" uid="uid://8brkwxgcu8ax" path="res://addons/idle_framework/ui_scenes/control/popup_tabs/tabs_panel_style_box.tres" id="1_837dm"]
+[ext_resource type="Script" uid="uid://y6esm31uk8bh" path="res://addons/idle_framework/ui_scenes/control/popup_tabs/save_management/PopupTabSaveManagement.cs" id="1_rx8xe"]
+
+[node name="PopupTab_SaveManagement" type="PanelContainer" unique_id=355283283]
+custom_minimum_size = Vector2(256, 256)
+offset_right = 640.0
+offset_bottom = 480.0
+theme_override_styles/panel = ExtResource("1_837dm")
+script = ExtResource("1_rx8xe")
+
+[node name="MC" type="MarginContainer" parent="." unique_id=1828344224]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="VBC" type="VBoxContainer" parent="MC" unique_id=867532150]
+layout_mode = 2
+
+[node name="HSC" type="HSplitContainer" parent="MC/VBC" unique_id=1482425070]
+layout_mode = 2
+size_flags_vertical = 3
+dragging_enabled = false
+dragger_visibility = 1
+
+[node name="ProfileSelect" type="PanelContainer" parent="MC/VBC/HSC" unique_id=1880192925]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBC" type="VBoxContainer" parent="MC/VBC/HSC/ProfileSelect" unique_id=1873614234]
+layout_mode = 2
+
+[node name="ProfilesText" type="Label" parent="MC/VBC/HSC/ProfileSelect/VBC" unique_id=1269374036]
+layout_mode = 2
+text = "Profiles"
+horizontal_alignment = 1
+
+[node name="NewContainer" type="HBoxContainer" parent="MC/VBC/HSC/ProfileSelect/VBC" unique_id=1850280918]
+layout_mode = 2
+
+[node name="LineEdit" type="LineEdit" parent="MC/VBC/HSC/ProfileSelect/VBC/NewContainer" unique_id=1095656136]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "New profile name..."
+
+[node name="NewButton" type="Button" parent="MC/VBC/HSC/ProfileSelect/VBC/NewContainer" unique_id=1731103564]
+layout_mode = 2
+text = "New"
+
+[node name="SC" type="ScrollContainer" parent="MC/VBC/HSC/ProfileSelect/VBC" unique_id=2071057266]
+layout_mode = 2
+size_flags_vertical = 3
+vertical_scroll_mode = 2
+
+[node name="VBC" type="VBoxContainer" parent="MC/VBC/HSC/ProfileSelect/VBC/SC" unique_id=1181838346]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="SavesView" type="PanelContainer" parent="MC/VBC/HSC" unique_id=1290947723]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBC" type="VBoxContainer" parent="MC/VBC/HSC/SavesView" unique_id=1696317489]
+layout_mode = 2
+
+[node name="SavesText" type="Label" parent="MC/VBC/HSC/SavesView/VBC" unique_id=651010473]
+layout_mode = 2
+text = "Saves in the profile"
+horizontal_alignment = 1
+
+[node name="StoreSaveButton" type="Button" parent="MC/VBC/HSC/SavesView/VBC" unique_id=1547391190]
+layout_mode = 2
+text = "Store save into this profile"
+
+[node name="SC" type="ScrollContainer" parent="MC/VBC/HSC/SavesView/VBC" unique_id=2121630367]
+layout_mode = 2
+size_flags_vertical = 3
+vertical_scroll_mode = 2
+
+[node name="VBC" type="VBoxContainer" parent="MC/VBC/HSC/SavesView/VBC/SC" unique_id=358162293]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="BottomBar" type="HBoxContainer" parent="MC/VBC" unique_id=302091478]
+layout_mode = 2
+
+[node name="FeedbackText" type="Label" parent="MC/VBC/BottomBar" unique_id=1301208368]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+vertical_alignment = 1
+text_overrun_behavior = 1
+resize_font_to_fit = true
+maximum_font_size = 20
+
+[node name="NewSaveButton" type="Button" parent="MC/VBC/BottomBar" unique_id=1671078790]
+layout_mode = 2
+text = "New save"
+
+[node name="RefreshButton" type="Button" parent="MC/VBC/BottomBar" unique_id=1266214566]
+layout_mode = 2
+text = "Refresh"
+
+[node name="OpenFolderButton" type="Button" parent="MC/VBC/BottomBar" unique_id=1020190331]
+layout_mode = 2
+text = "Open folder"
+
+[node name="CloseButton" type="Button" parent="MC/VBC/BottomBar" unique_id=1794518317]
+layout_mode = 2
+size_flags_horizontal = 8
+text = "Close"

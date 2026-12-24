@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://cj7frsv5tqva3"]
 
+[ext_resource type="StyleBox" uid="uid://8brkwxgcu8ax" path="res://addons/idle_framework/ui_scenes/control/popup_tabs/tabs_panel_style_box.tres" id="1_0e4qq"]
 [ext_resource type="Script" uid="uid://i2rxwbcxhlm" path="res://addons/idle_framework/ui_scenes/control/popup_tabs/recipe_selector/PopupTabRecipeSelector.cs" id="1_tnnei"]
 [ext_resource type="PackedScene" uid="uid://c6lgo55pgcq7w" path="res://addons/idle_framework/ui_scenes/control/popup_tabs/recipe_selector/recipe_queue_object.tscn" id="2_ad3u7"]
 
@@ -13,6 +14,7 @@ font_size = 24
 custom_minimum_size = Vector2(256, 256)
 offset_right = 640.0
 offset_bottom = 480.0
+theme_override_styles/panel = ExtResource("1_0e4qq")
 script = ExtResource("1_tnnei")
 
 [node name="MC" type="MarginContainer" parent="." unique_id=47229393]
@@ -28,6 +30,8 @@ current_tab = 0
 
 [node name="SelectRecipe" type="HSplitContainer" parent="MC/TC" unique_id=72038331]
 layout_mode = 2
+dragging_enabled = false
+dragger_visibility = 2
 metadata/_tab_index = 0
 
 [node name="SC" type="ScrollContainer" parent="MC/TC/SelectRecipe" unique_id=1461950940]
@@ -40,31 +44,34 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="MC" type="MarginContainer" parent="MC/TC/SelectRecipe" unique_id=1039052757]
+[node name="VBC" type="VBoxContainer" parent="MC/TC/SelectRecipe" unique_id=1724017384]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="MC" type="MarginContainer" parent="MC/TC/SelectRecipe/VBC" unique_id=1039052757]
+layout_mode = 2
+size_flags_vertical = 3
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 16
 
-[node name="VBC" type="VBoxContainer" parent="MC/TC/SelectRecipe/MC" unique_id=1724017384]
+[node name="VBC" type="VBoxContainer" parent="MC/TC/SelectRecipe/VBC/MC" unique_id=734510593]
 layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 12
 
-[node name="HBC" type="HBoxContainer" parent="MC/TC/SelectRecipe/MC/VBC" unique_id=300190168]
+[node name="HBC" type="HBoxContainer" parent="MC/TC/SelectRecipe/VBC/MC/VBC" unique_id=300190168]
 layout_mode = 2
 alignment = 1
 
-[node name="RecipeIcon" type="TextureRect" parent="MC/TC/SelectRecipe/MC/VBC/HBC" unique_id=1283800367]
+[node name="RecipeIcon" type="TextureRect" parent="MC/TC/SelectRecipe/VBC/MC/VBC/HBC" unique_id=1283800367]
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 texture = SubResource("PlaceholderTexture2D_vew30")
 expand_mode = 2
 stretch_mode = 5
 
-[node name="RecipeName" type="Label" parent="MC/TC/SelectRecipe/MC/VBC/HBC" unique_id=66138337]
+[node name="RecipeName" type="Label" parent="MC/TC/SelectRecipe/VBC/MC/VBC/HBC" unique_id=66138337]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 8
@@ -74,12 +81,13 @@ label_settings = SubResource("LabelSettings_tnnei")
 vertical_alignment = 1
 clip_text = true
 
-[node name="Description" type="ScrollContainer" parent="MC/TC/SelectRecipe/MC/VBC" unique_id=1722610616]
+[node name="Description" type="ScrollContainer" parent="MC/TC/SelectRecipe/VBC/MC/VBC" unique_id=1722610616]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="RecipeDescription" type="Label" parent="MC/TC/SelectRecipe/MC/VBC/Description" unique_id=1802372554]
+[node name="RecipeDescription" type="Label" parent="MC/TC/SelectRecipe/VBC/MC/VBC/Description" unique_id=1802372554]
+custom_minimum_size = Vector2(256, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
@@ -87,42 +95,42 @@ text = "The description of this recipe."
 autowrap_mode = 3
 clip_text = true
 
-[node name="RecipeDetail" type="VBoxContainer" parent="MC/TC/SelectRecipe/MC/VBC" unique_id=902255630]
+[node name="RecipeDetail" type="VBoxContainer" parent="MC/TC/SelectRecipe/VBC/MC/VBC" unique_id=902255630]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="TabBar" type="TabBar" parent="MC/TC/SelectRecipe/MC/VBC/RecipeDetail" unique_id=1460485340]
+[node name="TabBar" type="TabBar" parent="MC/TC/SelectRecipe/VBC/MC/VBC/RecipeDetail" unique_id=1460485340]
 layout_mode = 2
 current_tab = 0
 tab_count = 2
 tab_0/title = "Ingredients"
 tab_1/title = "Required time"
 
-[node name="SC" type="ScrollContainer" parent="MC/TC/SelectRecipe/MC/VBC/RecipeDetail" unique_id=1112565705]
+[node name="SC" type="ScrollContainer" parent="MC/TC/SelectRecipe/VBC/MC/VBC/RecipeDetail" unique_id=1112565705]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="VBC" type="VBoxContainer" parent="MC/TC/SelectRecipe/MC/VBC/RecipeDetail/SC" unique_id=343499140]
+[node name="VBC" type="VBoxContainer" parent="MC/TC/SelectRecipe/VBC/MC/VBC/RecipeDetail/SC" unique_id=343499140]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="RequiredTimeText" type="Label" parent="MC/TC/SelectRecipe/MC/VBC/RecipeDetail/SC" unique_id=1155551684]
+[node name="RequiredTimeText" type="Label" parent="MC/TC/SelectRecipe/VBC/MC/VBC/RecipeDetail/SC" unique_id=1155551684]
 visible = false
 layout_mode = 2
 text = "(Seconds)
 1"
 
-[node name="BottonBar" type="HBoxContainer" parent="MC/TC/SelectRecipe/MC/VBC" unique_id=965230306]
+[node name="BottonBar" type="HBoxContainer" parent="MC/TC/SelectRecipe/VBC" unique_id=965230306]
 layout_mode = 2
 alignment = 2
 
-[node name="AddButton" type="Button" parent="MC/TC/SelectRecipe/MC/VBC/BottonBar" unique_id=1188042591]
+[node name="AddButton" type="Button" parent="MC/TC/SelectRecipe/VBC/BottonBar" unique_id=1188042591]
 layout_mode = 2
 text = "Add to queue"
 
-[node name="CloseButton" type="Button" parent="MC/TC/SelectRecipe/MC/VBC/BottonBar" unique_id=1183434327]
+[node name="CloseButton" type="Button" parent="MC/TC/SelectRecipe/VBC/BottonBar" unique_id=1183434327]
 layout_mode = 2
 text = "Close"
 

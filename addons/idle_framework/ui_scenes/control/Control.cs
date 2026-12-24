@@ -72,7 +72,7 @@ public partial class Control : UIScene, IClassPackedScene
 				break;
 			case (int)NotificationEnterTree:
 				NTopBar_GameButton.Text = l10n.Tr("ui_scene_control.game");
-				NTopBar_SaveButton.Text = l10n.Tr("ui_scene_control.save", "noun");
+				NTopBar_SaveButton.Text = l10n.Tr("ui_scene_control.save", "plural noun");
 				NTopBar_PerformanceButton.Text = l10n.Tr("ui_scene_control.performance");
 				NContainerGroupManagementButton.Text = l10n.Tr("ui_scene_control.container_group_management");
 				NDebugMenuButton.Text = l10n.Tr("ui_scene_control.debug_menu");
@@ -163,7 +163,7 @@ public partial class Control : UIScene, IClassPackedScene
 	
 	public void OnSaveButtonPressed()
 	{
-		
+		TabPopupInstance.TryOpenTabOrPullToAddIfUnexist("SaveManagement", PopupTabSaveManagement.Create);
 	}
 
 	public void OnPerformanceButtonPressed()

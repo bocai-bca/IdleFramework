@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://c2y1mw8glghgv"]
 
+[ext_resource type="StyleBox" uid="uid://8brkwxgcu8ax" path="res://addons/idle_framework/ui_scenes/control/popup_tabs/tabs_panel_style_box.tres" id="1_b2a58"]
 [ext_resource type="Script" uid="uid://ba70kaie5ssf7" path="res://addons/idle_framework/ui_scenes/control/popup_tabs/item_id_set_detail/PopupTabItemIdSetDetail.cs" id="1_fwchx"]
 
 [sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_c0ktc"]
@@ -12,6 +13,7 @@ font_size = 24
 custom_minimum_size = Vector2(256, 256)
 offset_right = 640.0
 offset_bottom = 480.0
+theme_override_styles/panel = ExtResource("1_b2a58")
 script = ExtResource("1_fwchx")
 
 [node name="MC" type="MarginContainer" parent="." unique_id=1963891744]
@@ -56,6 +58,7 @@ layout_mode = 2
 size_flags_vertical = 3
 
 [node name="Label" type="Label" parent="MC/VBC/Content/Description" unique_id=6157095]
+custom_minimum_size = Vector2(256, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Description"
