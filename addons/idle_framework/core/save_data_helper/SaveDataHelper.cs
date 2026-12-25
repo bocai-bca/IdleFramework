@@ -1757,4 +1757,10 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// 保护线程安全用的互斥锁，使用时应尽量缩小原子单元。
 	/// </summary>
 	private readonly Lock _lock = new();
+
+	/// <summary>
+	/// 用于标记本辅助器已失效的bool，其他消费者应当保持适当的频率检查本变量，如果本变量为true，则代表本实例已经失效、不要再用了。
+	/// 理论上谁都能设置，但标准的设置权在SaveAccess手里。
+	/// </summary>
+	public bool death = false;
 }

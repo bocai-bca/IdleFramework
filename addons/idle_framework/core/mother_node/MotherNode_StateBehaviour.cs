@@ -116,7 +116,8 @@ public partial class MotherNode
 		switch (workResult)
 		{
 			case Updater.WorkResult.Success:
-				UISceneInstance.OnUpdaterDone(Updater.SaveDataHelperInHandle);
+			case Updater.WorkResult.HelperDead:
+				UISceneInstance.OnUpdaterDone(SaveAccess.LoadedDataHelper);
 				CurrentState = State.MainRunning_WaitingUpdate;
 				break;
 			case Updater.WorkResult.SaveIsNull:

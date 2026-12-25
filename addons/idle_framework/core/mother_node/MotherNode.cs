@@ -163,7 +163,7 @@ public partial class MotherNode : Node
 	/// </summary>
 	public void LaunchOnceUpdate()
 	{
-		Updater.SaveDataHelperInHandle ??= SaveAccess.LoadedDataHelper;
+		if (Updater.SaveDataHelperInHandle != SaveAccess.LoadedDataHelper) Updater.SaveDataHelperInHandle = SaveAccess.LoadedDataHelper;
 		_ = Updater.UpdateDataAsync();
 		lastUpdateTime = DateTime.UtcNow;
 	}
@@ -278,7 +278,7 @@ public partial class MotherNode : Node
 	/// <remarks>若属性<c>PackedUIScene</c>为<c>null</c>则在执行此方法时会出现空引用异常，若<c>PackedUIScene</c>未能实例化为<c>UIScene</c>场景则会直接调用<c>OS.Alert()</c></remarks>
 	public bool PlaceUIScene()
 	{
-		if (UISceneInstance != null)
+		if (IsInstanceValid(UISceneInstance))
 		{
 			UISceneInstance.QueueFree();
 			Logger.LogWarning(l10n.Tr("log.warning.mother_node.placing_ui_scene_but_exist_elder"));

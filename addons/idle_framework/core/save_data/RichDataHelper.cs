@@ -93,19 +93,19 @@ public static class RichDataHelper
 		/// 随后也可通过从RDIs字典使用本GUID索引来获得该新建的RDI实例。
 		/// </summary>
 		/// <param name="saveDataRDIs">要添加新实例的存档数据中的RDI字典。</param>
-		/// <param name="newRid">新建的RDI实例。</param>
+		/// <param name="newRdi">新建的RDI实例。</param>
 		/// <returns>新实例的GUID。</returns>
-		public static Guid CreateRichDataItemInstance(Dictionary<Guid, RichDataItemData> saveDataRDIs, out RichDataItemData newRid)
+		public static Guid CreateRichDataItemInstance(Dictionary<Guid, RichDataItemData> saveDataRDIs, out RichDataItemData newRdi)
 		{
 			if (saveDataRDIs == null)
 			{
 				Logger.LogError(Localization.Tr("log.error.rich_data_helper.save_data_rdi_dictionary_givened_is_null"));
-				newRid = null;
+				newRdi = null;
 				return Guid.Empty;
 			}
-			newRid = new();
+			newRdi = new RichDataItemData();
 			Guid newGuid = Guid.NewGuid();
-			saveDataRDIs[newGuid] = newRid;
+			saveDataRDIs[newGuid] = newRdi;
 			return newGuid;
 		}
 	}

@@ -115,6 +115,11 @@ public partial class Control : UIScene, IClassPackedScene
 	public override void OnUpdaterDone(SaveDataHelper saveDataHelper)
 	{
 		NUpdateStatusPoint.SelfModulate = new Color(NUpdateStatusPoint.SelfModulate);
+		UpdateUIElements(saveDataHelper);
+	}
+
+	public void UpdateUIElements(SaveDataHelper saveDataHelper)
+	{
 		foreach ((string spaceId, SpaceDetailArea spaceDetailArea) in NSpaceDetailAreas)
 		{
 			spaceDetailArea.Update(saveDataHelper);

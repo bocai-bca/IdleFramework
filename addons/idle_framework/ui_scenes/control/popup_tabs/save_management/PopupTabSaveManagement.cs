@@ -1,6 +1,8 @@
 #if IDLE_FRAMEWORK_UISCENE_ALL || IDLE_FRAMEWORK_UISCENE_CONTROL
 using System.Collections.Generic;
+using System.IO;
 using Godot;
+using IdleFramework.Core;
 using IdleFramework.Global;
 using l10n = IdleFramework.Localization;
 
@@ -15,6 +17,11 @@ public partial class PopupTabSaveManagement : PopupTabBase, IClassPackedScene
 {
 	public static PackedScene CPS => field ??= GD.Load<PackedScene>("res://addons/idle_framework/ui_scenes/control/popup_tabs/save_management/popup_tab_save_management.tscn");
 
+	public const byte ConfirmNewSave = 0b_00000001;
+	public static readonly Color FeedbackColorInfo = new(1f, 1f, 1f);
+	public static readonly Color FeedbackColorWarning = new(1f, 1f, 0f);
+	public static readonly Color FeedbackColorError = new(1f, 0f, 0f);
+	
 	public Label NFeedbackText;
 	public Label NProfilesText;
 	public LineEdit NProfileNewLineEdit;
@@ -22,6 +29,7 @@ public partial class PopupTabSaveManagement : PopupTabBase, IClassPackedScene
 	public VBoxContainer NProfilesContainer;
 	public Label NSavesText;
 	public Button NStoreSaveButton;
+	public Button NDeleteAllButton;
 	public Button NNewSaveButton;
 	public Button NRefreshButton;
 	public Button NOpenFolderButton;
@@ -31,6 +39,11 @@ public partial class PopupTabSaveManagement : PopupTabBase, IClassPackedScene
 	/// 对containersGuidsCache遍历的索引保存。
 	/// </summary>
 	public int containersGuidsIndexPointer;
+
+	/// <summary>
+	/// 记录当前确认情况的位标志
+	/// </summary>
+	public byte confirmBitFlag;
 
 	public override void _Notification(int what)
 	{
@@ -50,7 +63,11 @@ public partial class PopupTabSaveManagement : PopupTabBase, IClassPackedScene
 				NSavesText.Text = l10n.Tr("ui_scene_control.popup_tab_save_management.saves_in_the_profile");
 				NStoreSaveButton = GetNode<Button>("MC/VBC/HSC/SavesView/VBC/StoreSaveButton");
 				NStoreSaveButton.Connect(BaseButton.SignalName.Pressed, Callable.From(OnStoreSaveButtonPressed));
-				NStoreSaveButton.Text = l10n.Tr("ui_scene_control.popup_tab_save_management.store_save_into_this_profile");
+				NStoreSaveButton.Text = l10n.Tr("ui_scene_control.popup_tab_save_management.store_save");
+				NDeleteAllButton = GetNode<Button>("MC/VBC/HSC/SavesView/VBC/DeleteAllButton");
+				NDeleteAllButton.Connect(BaseButton.SignalName.Pressed, Callable.From(OnDeleteAllButtonPressed));
+				NDeleteAllButton.Text = l10n.Tr("ui_scene_control.popup_tab_save_management.delete_all");
+				NDeleteAllButton.TooltipText = l10n.Tr("ui_scene_control.popup_tab_save_management.delete_all_tooltip");
 				NNewSaveButton = GetNode<Button>("MC/VBC/BottomBar/NewSaveButton");
 				NNewSaveButton.Connect(BaseButton.SignalName.Pressed, Callable.From(OnNewSaveButtonPressed));
 				NNewSaveButton.Text = l10n.Tr("ui_scene_control.popup_tab_save_management.new_save");
@@ -72,10 +89,7 @@ public partial class PopupTabSaveManagement : PopupTabBase, IClassPackedScene
 		
 	}
 	
-	public override string GetTitleName()
-	{
-		return l10n.Tr("ui_scene_control.popup_tab_title.save_management");
-	}
+	public override string GetTitleName() => l10n.Tr("ui_scene_control.popup_tab_title.save_management");
 
 	public void OnNewProfileButtonPressed()
 	{
@@ -86,22 +100,56 @@ public partial class PopupTabSaveManagement : PopupTabBase, IClassPackedScene
 	{
 		
 	}
+
+	public void OnDeleteAllButtonPressed()
+	{
+		
+	}
 	
 	public void OnCloseButtonPressed() => EmitSignal(PopupTabBase.SignalName.Close);
 
 	public void OnNewSaveButtonPressed()
 	{
-		
+		if (confirmBitFlag != ConfirmNewSave)
+		{
+			confirmBitFlag = ConfirmNewSave;
+			FeedbackInfo(l10n.Tr("ui_scene_control.popup_tab_save_management.feedback_confirm_new_save"));
+			return;
+		}
+		confirmBitFlag = 0;
+		SaveAccess.CreateSaveForGame(MotherNode.Instance.GameResource); // 注意，此处是故意同步的，为了拿到新的SaveDataHelper，然后第一时间把UI场景更新成新实例的样子，不然旧UI元素的数据全都是旧实例的，用户这个时候手快去乱点会出问题。
+		Control.Instance.UpdateUIElements(SaveAccess.LoadedDataHelper);
+		FeedbackInfo(l10n.Tr("ui_scene_control.popup_tab_save_management.feedback_new_save_successfully"));
 	}
 
 	public void OnRefreshButtonPressed()
 	{
-		
+		confirmBitFlag = 0;
 	}
 
 	public void OnOpenFolderButtonPressed()
 	{
-		
+		confirmBitFlag = 0;
+		if (SaveAccess.OpenExplorerToSaveDirectory()) FeedbackInfo(l10n.Tr("ui_scene_control.popup_tab_save_management.feedback_open_folder_successfully"));
+		else FeedbackError(l10n.Tr("ui_scene_control.popup_tab_save_management.feedback_error_on_open_folder"));
+	}
+
+	public void FeedbackInfo(string text)
+	{
+		NFeedbackText.Text = text;
+		NFeedbackText.SelfModulate = FeedbackColorInfo;
+	}
+	
+	public void FeedbackWarning(string text)
+	{
+		NFeedbackText.Text = text;
+		NFeedbackText.SelfModulate = FeedbackColorWarning;
+	}
+	
+	public void FeedbackError(string text)
+	{
+		NFeedbackText.Text = text;
+		NFeedbackText.SelfModulate = FeedbackColorError;
 	}
 }
 #endif

@@ -1,0 +1,12 @@
+本文档记录在已有存档在内存中时执行SaveAccess.CreateSaveForGameAsync()会发生什么。
+
+首先如果原本SaveAccess的工作线程正在工作，该方法会显式等待工作线程完成，这将导致上游调用者被阻塞。
+当工作线程空闲时，执行继续，工作线程将执行SaveAccess.CreateSaveForGame()的闭包Func。
+
+此时SaveAccess.CreateSaveForGame()的执行不在主线程，但是主线程可以感知工作线程在不在忙。
+如果处在更新器线程的Updater正在访问旧SaveDataHelper工作，它将继续自己的任务，直到在底循环中看到它的helper的death为true时中止任务。
+
+与此同时SaveAccess.CreateSaveForGame()里把SaveAccess.LoadedDataHelper赋值为了新建的SaveDataHelper实例，旧实例仍在被Updater通过它的SaveDataHelperInHandle属性拿着，直到下一次被MotherNode.LaunchOnceUpdate()开启新更新之前赋值成SaveAccess.LoadedDataHelper。
+
+接下来两者持有的SaveDataHelper就都是新的了，而旧的那份会不再被引用，会GC掉。
+至此创建新存档完毕。

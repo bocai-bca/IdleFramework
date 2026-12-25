@@ -28,6 +28,10 @@ public static class Updater
 		/// 更新循环次数触及限制，发生为更新过程死循环而无法退出时，循环计数器归零而触发的强制退出。视为一种失败的退出。
 		/// </summary>
 		UpdateLoopTimesReachedLimit = 2,
+		/// <summary>
+		/// 存档数据辅助器已死亡
+		/// </summary>
+		HelperDead = 3,
 	}
 	
 	/// <summary>
@@ -44,7 +48,7 @@ public static class Updater
 	/// 更新器处理的存档数据辅助器。
 	/// 通常由<c>MotherNode</c>赋值，等效于<c>SaveAccess.LoadedDataHelper</c>。
 	/// </summary>
-	public static SaveDataHelper SaveDataHelperInHandle { get; set; }
+	public static SaveDataHelper SaveDataHelperInHandle { get; set; } // 跟SaveAccess.LoadedDataHelper分离开是为了避免在Updater运作过程中SaveAccess需要写入自己手里的变量，从而导致冲突，所以让Updater自己单独拿一份引用
 	
 	/// <summary>
 	/// 更新存档数据的总入口方法，在调用前可能需使用<c>SetDataSafety()</c>将需要更新的<c>SaveData</c>实例传进本类中。
@@ -67,6 +71,7 @@ public static class Updater
 		// 循环段
 		while (true)
 		{
+			if (helper.death) return WorkResult.HelperDead;
 			// 防无限循环处理逻辑
 			timeSpanTicksForMoveInRound = updateTargetTicks - InfiniteTaggedValue<long>.MoveToward(saveTimeCache, updateTargetTicks, timeSpanTicksForMoveInRound);
 			if (timeSpanTicksForMoveInRound == 0L) //如果本次循环是0推进

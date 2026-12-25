@@ -52,10 +52,32 @@ public partial class SpaceDetailArea : ScrollContainer, IClassPackedScene
 	public void Update(SaveDataHelper saveDataHelper)
 	{
 		CollectAndPlaceElements(saveDataHelper);
-		NSpaceContainerItemContainer?.Update(saveDataHelper);
-		foreach (ContainerItemContainer containerItemContainer in NContainerItemContainers.Values) containerItemContainer.Update(saveDataHelper);
-		foreach (FactoryItemContainer factoryItemContainer in NFactoryItemContainers.Values) factoryItemContainer.Update(saveDataHelper);
-		NSpaceFactoryItemContainer?.Update(saveDataHelper);
+		if (IsInstanceValid(NSpaceContainerItemContainer)) NSpaceContainerItemContainer.Update(saveDataHelper);
+		HashSet<Guid> invalidGuids = [];
+		foreach ((Guid guid, ContainerItemContainer containerItemContainer) in NContainerItemContainers)
+		{
+			if (IsInstanceValid(containerItemContainer))
+			{
+				containerItemContainer.Update(saveDataHelper);
+				continue;
+			}
+			invalidGuids.Add(guid);
+		}
+		foreach ((Guid guid, FactoryItemContainer factoryItemContainer) in NFactoryItemContainers)
+		{
+			if (IsInstanceValid(factoryItemContainer))
+			{
+				factoryItemContainer.Update(saveDataHelper);
+				continue;
+			}
+			invalidGuids.Add(guid);
+		}
+		foreach (Guid guid in invalidGuids)
+		{
+			NContainerItemContainers.Remove(guid);
+			NFactoryItemContainers.Remove(guid);
+		}
+		if (IsInstanceValid(NSpaceFactoryItemContainer)) NSpaceFactoryItemContainer.Update(saveDataHelper);
 	}
 
 	/// <summary>
@@ -65,8 +87,8 @@ public partial class SpaceDetailArea : ScrollContainer, IClassPackedScene
 	{
 		foreach (ContainerItemContainer containerItemContainer in NContainerItemContainers.Values) containerItemContainer.Fold();
 		foreach (FactoryItemContainer factoryItemContainer in NFactoryItemContainers.Values) factoryItemContainer.Fold();
-		NSpaceContainerItemContainer?.Fold();
-		NSpaceFactoryItemContainer?.Fold();
+		if (IsInstanceValid(NSpaceContainerItemContainer)) NSpaceContainerItemContainer.Fold();
+		if (IsInstanceValid(NSpaceFactoryItemContainer)) NSpaceFactoryItemContainer.Fold();
 	}
 
 	/// <summary>
@@ -76,8 +98,8 @@ public partial class SpaceDetailArea : ScrollContainer, IClassPackedScene
 	{
 		foreach (ContainerItemContainer containerItemContainer in NContainerItemContainers.Values) containerItemContainer.Expand();
 		foreach (FactoryItemContainer factoryItemContainer in NFactoryItemContainers.Values) factoryItemContainer.Expand();
-		NSpaceContainerItemContainer?.Expand();
-		NSpaceFactoryItemContainer?.Expand();
+		if (IsInstanceValid(NSpaceContainerItemContainer)) NSpaceContainerItemContainer.Expand();
+		if (IsInstanceValid(NSpaceFactoryItemContainer)) NSpaceFactoryItemContainer.Expand();
 	}
 
 	/// <summary>
@@ -93,7 +115,7 @@ public partial class SpaceDetailArea : ScrollContainer, IClassPackedScene
 		}
 		GameResource gameResource = saveDataHelper.UsingGameResource;
 		string spaceNameTranslated = gameResource.GetSpaceNameTranslated(SpaceId);
-		if (NSpaceContainerItemContainer == null && saveDataHelper.GetSpaceContainerGuidForSpace(SpaceId, out Guid spaceContainerGuid))
+		if (!IsInstanceValid(NSpaceContainerItemContainer) && saveDataHelper.GetSpaceContainerGuidForSpace(SpaceId, out Guid spaceContainerGuid))
 		{
 			ContainerItemContainer spaceContainerItemContainer = ContainerItemContainer.Create();
 			spaceContainerItemContainer.ContainerGuid = spaceContainerGuid;
@@ -103,7 +125,7 @@ public partial class SpaceDetailArea : ScrollContainer, IClassPackedScene
 			NContentContainer.AddChild(spaceContainerItemContainer);
 			spaceContainerItemContainer.FullyUpdate(saveDataHelper);
 		}
-		if (NSpaceFactoryItemContainer == null && saveDataHelper.GetSpaceFactoryGuidForSpace(SpaceId, out Guid spaceFactoryGuid) && spaceFactoryGuid != Guid.Empty)
+		if (!IsInstanceValid(NSpaceFactoryItemContainer) && saveDataHelper.GetSpaceFactoryGuidForSpace(SpaceId, out Guid spaceFactoryGuid) && spaceFactoryGuid != Guid.Empty)
 		{
 			FactoryItemContainer factoryItemContainer = FactoryItemContainer.Create();
 			factoryItemContainer.FactoryGuid = spaceFactoryGuid;

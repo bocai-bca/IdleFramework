@@ -59,16 +59,24 @@ public static class SaveAccess
 	/// <summary>
 	/// 已加载的数据的辅助类。
 	/// </summary>
-	public static SaveDataHelper LoadedDataHelper { get; set; }
+	public static SaveDataHelper LoadedDataHelper
+	{
+		get;
+		set
+		{
+			field?.death = true;
+			field = value;
+		}
+	}
 
 	/// <summary>
 	/// 保存存档。
 	/// 出于线程安全考虑，建议在所有情况下使用<c>StoreSaveForGameAsync()</c>。本方法主要供<c>SaveAccess</c>工作线程使用。
 	/// </summary>
 	/// <param name="saveDataHelper">要保存的存档的辅助类。</param>
-	/// <param name="saveDir">存档起始目录。</param>
+	/// <param name="profileName">档案名。</param>
 	/// <returns>任务结果。</returns>
-	public static WorkResult StoreSaveForGame(SaveDataHelper saveDataHelper, string saveDir = DEFAULT_SAVE_DIR)
+	public static WorkResult StoreSaveForGame(SaveDataHelper saveDataHelper, string profileName)
 	{
 		// TODO
 		return WorkResult.Success;
@@ -78,12 +86,12 @@ public static class SaveAccess
 	/// 保存存档
 	/// </summary>
 	/// <param name="saveDataHelper">要保存的存档的辅助类。</param>
-	/// <param name="saveDir">存档起始目录。</param>
+	/// <param name="profileName">档案名。</param>
 	/// <returns>新启动的<c>Task&lt;WorkResult&gt;</c>实例，亦可以从<c>SaveAccess.WorkingTask</c>属性获得</returns>
-	public static async Task<WorkResult> StoreSaveForGameAsync(SaveDataHelper saveDataHelper, string saveDir = DEFAULT_SAVE_DIR) //含等待方法，请勿在工作线程中使用它
+	public static async Task<WorkResult> StoreSaveForGameAsync(SaveDataHelper saveDataHelper, string profileName) //含等待方法，请勿在工作线程中使用它
 	{
 		if (IsMultiThreadWorking) WorkingTask.Wait();
-		WorkingTask = Task.Run(() => StoreSaveForGame(saveDataHelper, saveDir));
+		WorkingTask = Task.Run(() => StoreSaveForGame(saveDataHelper, profileName));
 		return await WorkingTask;
 	}
 	
@@ -157,8 +165,9 @@ public static class SaveAccess
 	public static WorkResult CreateSaveForGame(GameResource gameResource) //工作线程方法，不要经过Safety方法而是使用lock直接访问线程保护成员
 	{
 		Logger.LogInfo(string.Format(Localization.Tr("log.info.save_access.creating_new_save_for_game"), gameResource.GameID));
-		LoadedDataHelper = new SaveDataHelper(gameResource, new SaveData());
-		LoadedDataHelper.InitWholeSave();
+		SaveDataHelper newHelper = new(gameResource, new SaveData());
+		newHelper.InitWholeSave();
+		LoadedDataHelper = newHelper;
 		return WorkResult.Success;
 	}
 
@@ -186,5 +195,27 @@ public static class SaveAccess
 	{
 		string saveDirCombined = saveDir.PathJoin(gameID);
 		return !Directory.Exists(saveDirCombined) ? [] : Directory.GetFiles(saveDirCombined, "*.ifs", SearchOption.TopDirectoryOnly);
+	}
+
+	/// <summary>
+	/// 按操作系统的文件管理器打开存档目录。
+	/// </summary>
+	/// <returns></returns>
+	public static bool OpenExplorerToSaveDirectory()
+	{
+		string globalizePath = ProjectSettings.GlobalizePath(DEFAULT_SAVE_DIR);
+		if (string.IsNullOrEmpty(globalizePath))
+		{
+			LogTr.Error("log.error.save_access.project_settings_returned_an_unusable_globalize_save_path");
+			return false;
+		}
+		if (!Directory.Exists(globalizePath))
+		{
+			Directory.CreateDirectory(globalizePath);
+		}
+		Error error = OS.ShellShowInFileManager(globalizePath);
+		if (error == Error.Ok) return true;
+		LogTr.Error("log.error.save_access.os_returned_error_when_open_explorer", error.ToString());
+		return false;
 	}
 }

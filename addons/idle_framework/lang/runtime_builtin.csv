@@ -46,6 +46,8 @@ log.error.mother_node.going_to_freeze_for_unhandlable_error,,"MotherNode: Going 
 log.error.save_access.failed_to_get_latest_save,,"SaveAccess: Failed to get latest save for GameID {0}.","SaveAccess: 未能获取游戏ID {0}的最后存档。"
 log.error.save_access.failed_to_read_save_file,,"SaveAccess: Failed to read save file.","SaveAccess: 读取存档文件失败。"
 log.error.save_access.save_data_parser_returned_null,,"SaveAccess: SaveData parser returned null.","SaveAccess: 存档数据解析器返回了null。"
+log.error.save_access.project_settings_returned_an_unusable_globalize_save_path,,"SaveAccess: ProjectSettings returned an unusable globalize save directory path.","SaveAccess: ProjectSettings返回了一个不可用的全局化存档目录路径。"
+log.error.save_access.os_returned_error_when_open_explorer,,"SaveAccess: OS returned Error when trying to open explorer: {0}.","SaveAccess: OS在尝试打开文件管理器时返回了错误: {0}。"
 log.error.save_data.item_id_givened_in_space_registry_object_is_not_found_in_item_registry,,"SaveData: Item id ""{0}"" givened in SpaceContainer PrefillItems of SpaceRegistryObject with id ""{1}"" is not found in ItemRegistry.","SaveData: 对于ID为""{1}""的空间注册表项的空间容器预装物品给定的物品ID""{0}""，不能在物品注册表中找到对应项。"
 log.error.save_data_helper.failed_to_query_item_id_for_guid,,"SaveDataHelper: Failed to query item ID for GUID {0}.","SaveDataHelper: 未能查询到GUID为{0}的物品ID。"
 log.error.save_data_helper.failed_to_get_recipe_registry_object_in_game_resource_for_recipe_id,,"SaveDataHelper: Failed to get RecipeRegistryObject in GameResource for recipe ID {0}.","SaveDataHelper: 未能在游戏资源中找到匹配配方ID为{0}的配方注册表项。"
