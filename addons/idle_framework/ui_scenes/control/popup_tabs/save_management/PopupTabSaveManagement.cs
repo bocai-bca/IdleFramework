@@ -1,4 +1,5 @@
 #if IDLE_FRAMEWORK_UISCENE_ALL || IDLE_FRAMEWORK_UISCENE_CONTROL
+using System;
 using System.Collections.Generic;
 using System.IO;
 using Godot;
@@ -34,6 +35,8 @@ public partial class PopupTabSaveManagement : PopupTabBase, IClassPackedScene
 	public Button NRefreshButton;
 	public Button NOpenFolderButton;
 	public Button NCloseButton;
+	public readonly List<Button> NProfileButtons = [];
+	public readonly List<Action> ProfileButtonsActions = [];
 	
 	/// <summary>
 	/// 对containersGuidsCache遍历的索引保存。
@@ -88,8 +91,41 @@ public partial class PopupTabSaveManagement : PopupTabBase, IClassPackedScene
 	{
 		
 	}
-	
-	public override string GetTitleName() => l10n.Tr("ui_scene_control.popup_tab_title.save_management");
+
+	public void PlaceProfileButtons()
+	{
+		string[] profilePathes = SaveAccess.GetProfilePathesForGame(MotherNode.Instance.GameResource.GameID);
+		while (NProfileButtons.Count < profilePathes.Length)
+		{
+			Button profileButton = new();
+			NProfileButtons.Add(profileButton);
+			ProfileButtonsActions.Add(null);
+			NProfilesContainer.AddChild(profileButton);
+		}
+		for (int i = 0; i < NProfileButtons.Count; i++)
+		{
+			Button profileButton = NProfileButtons[i];
+			string profilePath = profilePathes[i];
+			if (i >= profilePathes.Length)
+			{
+				profileButton.Visible = false;
+				continue;
+			}
+			profileButton.Text = Path.GetFileName(profilePath);
+			if (ProfileButtonsActions[i] != null)
+			{
+				profileButton.Pressed -= ProfileButtonsActions[i];
+			}
+			Action action = () => OnProfileButtonPressed(profilePath);
+			profileButton.Pressed += action;
+			ProfileButtonsActions[i] = action;
+		}
+	}
+
+	public void OnProfileButtonPressed(string profilePath)
+	{
+		
+	}
 
 	public void OnNewProfileButtonPressed()
 	{
@@ -151,5 +187,6 @@ public partial class PopupTabSaveManagement : PopupTabBase, IClassPackedScene
 		NFeedbackText.Text = text;
 		NFeedbackText.SelfModulate = FeedbackColorError;
 	}
+	public override string GetTitleName() => l10n.Tr("ui_scene_control.popup_tab_title.save_management");
 }
 #endif

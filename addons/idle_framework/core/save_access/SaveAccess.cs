@@ -42,7 +42,7 @@ public static class SaveAccess
 	}
 	
 	/// <summary>
-	/// 默认存档目录
+	/// 默认存档目录，目前的设计上不允许动态调整存档目录
 	/// </summary>
 	public const string DEFAULT_SAVE_DIR = "user://saves";
 
@@ -191,10 +191,22 @@ public static class SaveAccess
 	/// <param name="gameID">要获取存档的游戏ID</param>
 	/// <param name="saveDir">存档起始目录</param>
 	/// <returns>该游戏ID的所有存档文件的路径，如果没有取得任何结果则返回空数组</returns>
+	[Obsolete("本方法不适配新增的Profiles结构")]
 	public static string[] GetSavesForGame(string gameID, string saveDir = DEFAULT_SAVE_DIR)
 	{
 		string saveDirCombined = saveDir.PathJoin(gameID);
 		return !Directory.Exists(saveDirCombined) ? [] : Directory.GetFiles(saveDirCombined, "*.ifs", SearchOption.TopDirectoryOnly);
+	}
+
+	/// <summary>
+	/// 获取指定游戏ID的所有存档档案的路径。
+	/// </summary>
+	/// <param name="gameID">要获取存档档案路径的游戏ID。</param>
+	/// <returns>该游戏ID的所有存档档案的路径，如果没有取得任何结果则返回空数组</returns>
+	public static string[] GetProfilePathesForGame(string gameID)
+	{
+		string saveDirCombined = ProjectSettings.GlobalizePath(DEFAULT_SAVE_DIR).PathJoin(gameID);
+		return Directory.Exists(saveDirCombined) ? Directory.GetDirectories(saveDirCombined) : [];
 	}
 
 	/// <summary>
