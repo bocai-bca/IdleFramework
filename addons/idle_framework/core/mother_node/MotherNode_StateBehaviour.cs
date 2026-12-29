@@ -52,7 +52,7 @@ public partial class MotherNode
 				Logger.LogError(Localization.Tr("log.error.mother_node.save_access_parsing_save_failed"));
 				CurrentState = State.FreezeForUnhandlableError;
 				break;
-			case SaveAccess.WorkResult.FileIOFailed:
+			case SaveAccess.WorkResult.FileSystemIOFailed:
 				Logger.LogError(Localization.Tr("log.error.mother_node.save_access_errors_on_file_io"));
 				CurrentState = State.FreezeForUnhandlableError;
 				break;

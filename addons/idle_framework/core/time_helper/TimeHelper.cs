@@ -24,7 +24,7 @@ public static class TimeHelper
     /// 从给定Tick数转换时间到毫秒
     /// </summary>
     /// <returns>转换的毫秒数</returns>
-    public static long GetUtcNowMsec(long ticks) => ticks / TimeSpan.TicksPerMillisecond;
+    public static long TicksToMsec(long ticks) => ticks / TimeSpan.TicksPerMillisecond;
     
     /// <summary>
     /// 获取当前UTC时间，单位为秒
@@ -36,5 +36,5 @@ public static class TimeHelper
     /// 从给定Tick数转换时间到秒
     /// </summary>
     /// <returns>转换的秒数</returns>
-    public static long GetUtcNowSec(long ticks) => ticks / TimeSpan.TicksPerSecond;
+    public static long TickToSec(long ticks) => ticks / TimeSpan.TicksPerSecond;
 }

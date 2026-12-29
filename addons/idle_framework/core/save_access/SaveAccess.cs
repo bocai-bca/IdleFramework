@@ -2,6 +2,7 @@
 using System.IO;
 using System.Threading.Tasks;
 using Godot;
+using FileAccess = Godot.FileAccess;
 
 namespace IdleFramework.Core;
 
@@ -32,19 +33,23 @@ public static class SaveAccess
 		/// </summary>
 		SaveParsingFailed,
 		/// <summary>
-		/// 文件读写失败
-		/// </summary>
-		FileIOFailed,
-		/// <summary>
 		/// 寻找最后存档失败
 		/// </summary>
 		FindLatestSaveFailed,
+		/// <summary>
+		/// 文件系统错误
+		/// </summary>
+		FileSystemError,
 	}
 	
 	/// <summary>
 	/// 默认存档目录，目前的设计上不允许动态调整存档目录
 	/// </summary>
 	public const string DEFAULT_SAVE_DIR = "user://saves";
+	/// <summary>
+	/// 记录最后存档的文件名。
+	/// </summary>
+	public const string LATEST_SAVE_FILE_NAME = "latest_save";
 
 	/// <summary>
 	/// 当前是否正在多线程工作(如读写内存中的存档)
@@ -70,7 +75,7 @@ public static class SaveAccess
 	}
 
 	/// <summary>
-	/// 保存存档。
+	/// 保存存档，并记录最后存档。
 	/// 出于线程安全考虑，建议在所有情况下使用<c>StoreSaveForGameAsync()</c>。本方法主要供<c>SaveAccess</c>工作线程使用。
 	/// </summary>
 	/// <param name="saveDataHelper">要保存的存档的辅助类。</param>
@@ -78,12 +83,46 @@ public static class SaveAccess
 	/// <returns>任务结果。</returns>
 	public static WorkResult StoreSaveForGame(SaveDataHelper saveDataHelper, string profileName)
 	{
-		// TODO
+		string gameID = saveDataHelper.UsingGameResource.GameID;
+		string fileName = $"{TimeHelper.GetUtcNowTick().ToString()}.ifs";
+		string gameSavePath = DEFAULT_SAVE_DIR.PathJoin(gameID);
+		string dirPath = gameSavePath.PathJoin(profileName);
+		string latestSaveFilePath = gameSavePath.PathJoin(LATEST_SAVE_FILE_NAME);
+		string saveFilePath = dirPath.PathJoin(fileName);
+		FileAccess latestSaveFileAccess = FileAccess.Open(latestSaveFilePath, FileAccess.ModeFlags.Write);
+		if (latestSaveFileAccess == null)
+		{
+			LogTr.Error("log.error.save_access.error_on_open_file", FileAccess.GetOpenError().ToString());
+			return WorkResult.FileSystemError;
+		}
+		Error error = DirAccess.MakeDirRecursiveAbsolute(dirPath);
+		if (error != Error.Ok)
+		{
+			LogTr.Error("log.error.save_access.error_on_creating_dir", error.ToString(), latestSaveFilePath);
+			latestSaveFileAccess.Dispose();
+			return WorkResult.FileSystemError;
+		}
+		FileAccess saveFileAccess = FileAccess.OpenCompressed(saveFilePath, FileAccess.ModeFlags.Write);
+		if (saveFileAccess == null)
+		{
+			LogTr.Error("log.error.save_access.error_on_creating_dir", error.ToString(), dirPath.PathJoin(fileName));
+			return WorkResult.FileSystemError;
+		}
+		if (!saveFileAccess.StoreString(saveDataHelper.UsingSaveData.ToJsonText()))
+		{
+			LogTr.Error("log.error.save_access.error_on_write_file", saveFileAccess.GetError().ToString(), saveFilePath);
+			return WorkResult.FileSystemError;
+		}
+		if (!latestSaveFileAccess.StoreString(saveDataHelper.UsingSaveData.ToJsonText()))
+		{
+			LogTr.Error("log.error.save_access.error_on_write_file", latestSaveFileAccess.GetError().ToString(), latestSaveFilePath);
+			return WorkResult.FileSystemError;
+		}
 		return WorkResult.Success;
 	}
 
 	/// <summary>
-	/// 保存存档
+	/// 保存存档，并记录最后存档。
 	/// </summary>
 	/// <param name="saveDataHelper">要保存的存档的辅助类。</param>
 	/// <param name="profileName">档案名。</param>
@@ -129,7 +168,7 @@ public static class SaveAccess
 		catch (Exception e)
 		{
 			Logger.LogError(Localization.Tr("log.error.save_access.failed_to_read_save_file") + " " + e.Message);
-			return WorkResult.FileIOFailed;
+			return WorkResult.FileSystemError;
 		}
 		SaveData saveDataParsed = SaveData.ParseFromJsonText(saveContent);
 		if (saveDataParsed == null)
@@ -154,6 +193,36 @@ public static class SaveAccess
 		if (IsMultiThreadWorking) WorkingTask.Wait();
 		WorkingTask = Task.Run(() => LoadLatestSaveForGame(gameResource, saveDir));
 		return await WorkingTask;
+	}
+
+	/// <summary>
+	/// 获取指定游戏ID的最后的存档，如果该游戏没有最后存档则返回成功并给出null。
+	/// </summary>
+	/// <param name="gameID">要获取最后存档的游戏ID。</param>
+	/// <param name="latestSavePath">最后存档的绝对路径，如果没有找到最后存档则为null。</param>
+	/// <returns>任务结果。即使没有找到最后存档也会返回Success，仅在错误情况下会返回其他结果。</returns>
+	public static WorkResult GetLatestSaveForGame(string gameID, out string latestSavePath)
+	{
+		latestSavePath = null;
+		string profilesPath = DEFAULT_SAVE_DIR.PathJoin(gameID);
+		string latestSaveFilePath = profilesPath.PathJoin(LATEST_SAVE_FILE_NAME);
+		if (!DirAccess.DirExistsAbsolute(profilesPath) || !FileAccess.FileExists(latestSaveFilePath))
+		{
+			return WorkResult.Success;
+		}
+		FileAccess fileAccess = FileAccess.Open(latestSaveFilePath, FileAccess.ModeFlags.Read);
+		if (fileAccess == null)
+		{
+			LogTr.Error("log.error.save_access.error_on_open_file", FileAccess.GetOpenError().ToString(), latestSaveFilePath);
+			return WorkResult.FileSystemError;
+		}
+		string latestSaveContent = fileAccess.GetAsText();
+		if (!latestSaveContent.IsAbsolutePath() || !FileAccess.FileExists(latestSaveContent))
+		{
+			return WorkResult.Success;
+		}
+		latestSavePath = latestSaveContent;
+		return WorkResult.Success;
 	}
 
 	/// <summary>
@@ -207,6 +276,54 @@ public static class SaveAccess
 	{
 		string saveDirCombined = ProjectSettings.GlobalizePath(DEFAULT_SAVE_DIR).PathJoin(gameID);
 		return Directory.Exists(saveDirCombined) ? Directory.GetDirectories(saveDirCombined) : [];
+	}
+
+	/// <summary>
+	/// 为指定游戏ID创建新档案，本质上是为其创建文件夹。
+	/// </summary>
+	/// <param name="gameID">要新建档案的游戏ID。</param>
+	/// <param name="profileName">新档案的名称，需要符合路径要求。</param>
+	/// <returns>工作结果。</returns>
+	public static WorkResult CreateProfileForGame(string gameID, string profileName)
+	{
+		string path = DEFAULT_SAVE_DIR.PathJoin(gameID).PathJoin(profileName);
+		Error error = DirAccess.MakeDirRecursiveAbsolute(path);
+		if (error != Error.Ok)
+		{
+			LogTr.Error("log.error.save_access.error_on_creating_dir", error.ToString(), path);
+			return WorkResult.FileSystemError;
+		}
+		return WorkResult.Success;
+	}
+
+	/// <summary>
+	/// 删除指定游戏ID的指定档案和其中的所有内容，本质上是删除其文件夹。
+	/// </summary>
+	/// <param name="gameID">要删除档案的游戏ID。</param>
+	/// <param name="profileName">要删除的档案的名称。</param>
+	/// <returns>工作结果。</returns>
+	public static WorkResult DeleteProfileForGame(string gameID, string profileName)
+	{
+		// 这里懒得给Godot API写递归清理目录了，直接用System了。Godot啥时候通过PR-120860啊急急急急急急
+		string path = ProjectSettings.GlobalizePath(DEFAULT_SAVE_DIR).PathJoin(gameID).PathJoin(profileName);
+		try
+		{
+			Directory.Delete(path, true);
+		}
+		catch (UnauthorizedAccessException)
+		{
+			return WorkResult.FileSystemError;
+		}
+		catch (PathTooLongException)
+		{
+			return WorkResult.FileSystemError;
+		}
+		catch (Exception e)
+		{
+			LogTr.Error("log.error.save_access.exception_on_delete_profile", e.ToString());
+			return WorkResult.OtherError;
+		}
+		return WorkResult.Success;
 	}
 
 	/// <summary>

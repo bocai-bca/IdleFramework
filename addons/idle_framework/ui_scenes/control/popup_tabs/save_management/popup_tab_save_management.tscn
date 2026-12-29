@@ -67,13 +67,14 @@ size_flags_horizontal = 3
 [node name="VBC" type="VBoxContainer" parent="MC/VBC/HSC/SavesView" unique_id=1696317489]
 layout_mode = 2
 
-[node name="SavesText" type="Label" parent="MC/VBC/HSC/SavesView/VBC" unique_id=651010473]
+[node name="ProfileName" type="Label" parent="MC/VBC/HSC/SavesView/VBC" unique_id=651010473]
 layout_mode = 2
-text = "Saves in the profile"
+text = "--"
 horizontal_alignment = 1
 
 [node name="StoreSaveButton" type="Button" parent="MC/VBC/HSC/SavesView/VBC" unique_id=1547391190]
 layout_mode = 2
+disabled = true
 text = "Store save"
 
 [node name="SC" type="ScrollContainer" parent="MC/VBC/HSC/SavesView/VBC" unique_id=2121630367]
@@ -86,9 +87,10 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="DeleteAllButton" type="Button" parent="MC/VBC/HSC/SavesView/VBC" unique_id=228819748]
+[node name="DeleteProfileButton" type="Button" parent="MC/VBC/HSC/SavesView/VBC" unique_id=228819748]
 layout_mode = 2
-text = "Delete all"
+disabled = true
+text = "Delete this profile"
 
 [node name="BottomBar" type="HBoxContainer" parent="MC/VBC" unique_id=302091478]
 layout_mode = 2
