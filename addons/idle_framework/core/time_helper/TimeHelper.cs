@@ -1,4 +1,5 @@
 ﻿using System;
+using l10n = IdleFramework.Localization;
 
 namespace IdleFramework.Core;
 
@@ -37,4 +38,11 @@ public static class TimeHelper
     /// </summary>
     /// <returns>转换的秒数</returns>
     public static long TickToSec(long ticks) => ticks / TimeSpan.TicksPerSecond;
+
+    public static string TimeToString(long ticks)
+    {
+	    DateTime dateTime = new(ticks);
+	    string timeFormat = l10n.Tr("time_helper.time_to_string_format");
+	    return string.Format(timeFormat, dateTime.Year % 100, dateTime.Month, dateTime.Day, dateTime.Hour, dateTime.Minute, dateTime.Second);
+    }
 }

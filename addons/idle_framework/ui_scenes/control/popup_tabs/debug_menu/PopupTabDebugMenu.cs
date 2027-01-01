@@ -111,7 +111,7 @@ public partial class PopupTabDebugMenu : PopupTabBase, IClassPackedScene
 			NFeedbackText.Modulate = feedbackTextColorError;
 			return;
 		}
-		if (!helper.UsingGameResource.ItemRegistry.TryGetValue(itemId, out ItemRegistryObject itemRegistryObject))
+		if (!helper.UsingGameResource.ItemRegistry.TryGetValue(itemId, out ItemRegistryObject _))
 		{
 			NFeedbackText.Text = string.Format(l10n.Tr("ui_scene_control.popup_tab_debug_menu.feedback_text_container_edit_item_id_is_not_exist"), itemId);
 			NFeedbackText.Modulate = feedbackTextColorError;

@@ -10,6 +10,9 @@ namespace IdleFramework.Core;
 /// 存档数据，代表一个游戏的一个存档槽位的一瞬状态数据。
 /// <c>SaveData</c>类型本身并不线程安全，一些多线程操作类会持有各自任务所需或作为任务结果的<c>SaveData</c>实例，请务必遵守文档的说明，注意防范线程安全问题。
 /// </summary>
+/// <remarks>
+/// 更多使用注意信息请见<c>SaveDataHelper</c>。
+/// </remarks>
 public class SaveData
 {
 	/// <summary>
@@ -20,12 +23,12 @@ public class SaveData
 	/// <summary>
 	/// 记录本存档对应的游戏版本号
 	/// </summary>
-	public int GameVersion { get; set; } = 0;
+	public int GameVersion { get; set; }
 
 	/// <summary>
 	/// 记录本存档上一次更新的时间
 	/// </summary>
-	public long LastUpdateUtcTick { get; set; } = 0L;
+	public long LastUpdateUtcTick { get; set; }
 	
 	/// <summary>
 	/// 空间数据字典，键为空间ID，值为对应的空间数据

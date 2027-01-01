@@ -11,12 +11,21 @@ namespace IdleFramework.Core;
 /// 除非有明确说明，否则默认本类型提供的方法是线程安全的，每个涉及存档数据的操作都会包含锁，如果想要避免因互斥锁阻塞导致的性能下降，可以考虑复制<c>SaveData</c>然后通过它创建新的<c>SaveDataHelper</c>实例，对新实例的修改不会影响到原先的实例。
 /// 请避免在该<c>SaveData</c>不再可用时访问通过它创建的本类实例的方法，否则将发生空引用异常。
 /// 在一般规范下，可从<c>SaveAccess.LoadedDataHelper</c>获取实例。
+/// 如果有外部需要非规范地访问<c>SaveData</c>，请务必使用<c>Lock</c>。出于安全，建议若无必要不要绕过本类提供的API直接手动用锁。
 /// </summary>
 /// <remarks>
 /// 使用同步方法时不会阻止其他线程对同步方法或异步方法的调用，此时容易发生读写冲突。同步方法是提供给互斥锁已上锁的安全场合下使用的，如果不是十分清楚自己在做什么且明确自己对同步的需要，请尽可能避免使用同步方法。
 /// </remarks>
 public class SaveDataHelper(GameResource targetGameResource, SaveData targetSaveData)
 {
+	/// <summary>
+	/// 保护线程安全用的互斥锁，使用时应尽量缩小原子单元。
+	/// </summary>
+	/// <remarks>
+	/// 自2027.1.1起，本类的Lock开始公开。从外部通过自定义的行为访问<c>SaveData</c>时，请
+	/// </remarks>
+	public Lock Lock { get; } = new();
+
 	#region 使用的数据的成员 Using Data Members
 	
 	/// <summary>
@@ -39,7 +48,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// <returns>存档数据的<c>LastUpdateUtcTick</c>属性。</returns>
 	public long GetLastUpdateUtcTick()
 	{
-		lock (_lock) return UsingSaveData.LastUpdateUtcTick;
+		lock (Lock) return UsingSaveData.LastUpdateUtcTick;
 	}
 
 	/// <summary>
@@ -48,7 +57,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// <param name="tick">要设置进存档数据的<c>LastUpdateUtcTick</c>属性的值。</param>
 	public void SetLastUpdateUtcTick(long tick)
 	{
-		lock (_lock) UsingSaveData.LastUpdateUtcTick = tick;
+		lock (Lock) UsingSaveData.LastUpdateUtcTick = tick;
 	}
 	
 	#endregion
@@ -142,7 +151,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// <returns>是否成功找到以给定GUID的容器数据为空间容器GUID的空间。</returns>
 	public bool QueryGuidIsSpaceContainer(Guid guid, out string idOfSpaceWhichHoldGuidAsSpaceContainer, out SpaceData dataOfSpaceWhichHoldGuidAsSpaceContainer)
 	{
-		lock (_lock)
+		lock (Lock)
 		{
 			foreach ((string spaceId, SpaceData spaceData) in UsingSaveData.SpaceDatas)
 			{
@@ -187,7 +196,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// <returns>是否成功找到以给定GUID的工厂数据为空间工厂GUID的空间。</returns>
 	public bool QueryGuidIsSpaceFactory(Guid guid, out string idOfSpaceWhichHoldGuidAsSpaceFactory, out SpaceData dataOfSpaceWhichHoldGuidAsSpaceFactory)
 	{
-		lock (_lock)
+		lock (Lock)
 		{
 			foreach ((string spaceId, SpaceData spaceData) in UsingSaveData.SpaceDatas)
 			{
@@ -259,7 +268,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	public bool GetFactoryRegistryObjectFromGuid(Guid guid, out FactoryRegistryObject factoryRegistryObject)
 	{
 		factoryRegistryObject = null;
-		lock (_lock)
+		lock (Lock)
 		{
 			// 从空间工厂中寻找
 			foreach ((string spaceId, SpaceData spaceData) in UsingSaveData.SpaceDatas)
@@ -332,7 +341,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// <returns>该实例对象的名称。</returns>
 	public string GetNameForInstance(Guid guid, string defaultName = "")
 	{
-		lock (_lock) return UsingSaveData.InstanceNames.GetValueOrDefault(guid, defaultName);
+		lock (Lock) return UsingSaveData.InstanceNames.GetValueOrDefault(guid, defaultName);
 	}
 
 	/// <summary>
@@ -343,7 +352,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// <returns>是否成功找到对象的名称。</returns>
 	public bool GetNameForInstance(Guid guid, out string name)
 	{
-		lock (_lock) return UsingSaveData.InstanceNames.TryGetValue(guid, out name);
+		lock (Lock) return UsingSaveData.InstanceNames.TryGetValue(guid, out name);
 	}
 
 	/// <summary>
@@ -353,7 +362,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// <param name="name">要设置的名称。</param>
 	public void SetNameForInstance(Guid guid, string name)
 	{
-		lock (_lock) UsingSaveData.InstanceNames[guid] = name;
+		lock (Lock) UsingSaveData.InstanceNames[guid] = name;
 	}
 	
 	#endregion
@@ -369,7 +378,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	public Guid SetInstanceObject(ContainerData containerData, Guid guid = default)
 	{
 		if (guid == Guid.Empty) guid = Guid.NewGuid();
-		lock (_lock) UsingSaveData.ContainerDatas[guid] = containerData;
+		lock (Lock) UsingSaveData.ContainerDatas[guid] = containerData;
 		return guid;
 	}
 	
@@ -382,7 +391,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	public Guid SetInstanceObject(FactoryData factoryData, Guid guid = default)
 	{
 		if (guid == Guid.Empty) guid = Guid.NewGuid();
-		lock (_lock) UsingSaveData.FactoryDatas[guid] = factoryData;
+		lock (Lock) UsingSaveData.FactoryDatas[guid] = factoryData;
 		return guid;
 	}
 
@@ -395,7 +404,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	public Guid SetInstanceObject(RichDataItemData richDataItemData, Guid guid = default)
 	{
 		if (guid == Guid.Empty) guid = Guid.NewGuid();
-		lock (_lock) UsingSaveData.RichDataItems[guid] = richDataItemData;
+		lock (Lock) UsingSaveData.RichDataItems[guid] = richDataItemData;
 		return guid;
 	}
 
@@ -412,7 +421,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// <returns>所有空间数据的ID。</returns>
 	public HashSet<string> GetAllSpaceIds()
 	{
-		lock (_lock) return [..UsingSaveData.SpaceDatas.Keys];
+		lock (Lock) return [..UsingSaveData.SpaceDatas.Keys];
 	}
 	
 	/// <summary>
@@ -423,7 +432,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// <returns>成功与否。</returns>
 	public bool GetSpaceContainerGuidForSpace(string spaceId, out Guid spaceContainerGuid)
 	{
-		lock (_lock)
+		lock (Lock)
 		{
 			if (UsingSaveData.SpaceDatas.TryGetValue(spaceId, out SpaceData spaceData))
 			{
@@ -444,7 +453,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// <remarks>如果空间注册表项未定义空间工厂，在运行阶段该空间数据的工厂GUID为<c>Guid.Empty</c>，本方法在此时仍会返回<c>true</c>。</remarks>
 	public bool GetSpaceFactoryGuidForSpace(string spaceId, out Guid spaceFactoryGuid)
 	{
-		lock (_lock)
+		lock (Lock)
 		{
 			if (UsingSaveData.SpaceDatas.TryGetValue(spaceId, out SpaceData spaceData))
 			{
@@ -465,7 +474,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	public bool GetAllInstanceGuidsOfItemsInSpace(string spaceId, out Dictionary<string, HashSet<Guid>> instanceItemGuids)
 	{
 		instanceItemGuids = [];
-		lock (_lock)
+		lock (Lock)
 		{
 			if (!UsingSaveData.SpaceDatas.TryGetValue(spaceId, out SpaceData spaceData)) return false;
 			foreach ((string itemId, HashSet<Guid> instanceGuid) in spaceData.InstanceItemGuids)
@@ -506,7 +515,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// <returns>一个容纳当前所有容器和容器编组GUID的集合。</returns>
 	public IReadOnlyList<Guid> GetAllGuidsForContainerMixins()
 	{
-		lock (_lock)
+		lock (Lock)
 		{
 			Guid[] guids = new Guid[UsingSaveData.ContainerDatas.Keys.Count + UsingSaveData.ContainerGroups.Keys.Count];
 			UsingSaveData.ContainerDatas.Keys.CopyTo(guids, 0);
@@ -522,7 +531,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// <returns>是否存在对应GUID的容器实例或容器编组。</returns>
 	public bool IsContainerMixinExistsForGuid(Guid guid)
 	{
-		lock (_lock)
+		lock (Lock)
 		{
 			return UsingSaveData.ContainerDatas.ContainsKey(guid) || UsingSaveData.ContainerGroups.ContainsKey(guid);
 		}
@@ -544,7 +553,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 		ContainerData containerData;
 		ContainerGroup containerGroup;
 		//获取容器实例或容器编组，并复制
-		lock (_lock)
+		lock (Lock)
 		{
 			gotContainerData = UsingSaveData.ContainerDatas.TryGetValue(containerMixinGuid, out containerData);
 			if (gotContainerData) containerData = containerData.Duplicate();
@@ -581,7 +590,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	public bool TryConsumeItemsForContainerMixin(Guid containerMixinGuid, Dictionary<string, long> itemCountsForConsume)
 	{
 		if (itemCountsForConsume.Count == 0) return true;
-		lock (_lock)
+		lock (Lock)
 		{
 			bool gotContainerData = UsingSaveData.ContainerDatas.TryGetValue(containerMixinGuid, out ContainerData containerData);
 			bool gotContainerGroup = UsingSaveData.ContainerGroups.TryGetValue(containerMixinGuid, out ContainerGroup containerGroup);
@@ -606,7 +615,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	public bool TryAddItemsForContainerMixin(Guid containerMixinGuid, Dictionary<string, long> itemCountsForAdd)
 	{
 		if (itemCountsForAdd.Count == 0) return true;
-		lock (_lock)
+		lock (Lock)
 		{
 			bool gotContainerData = UsingSaveData.ContainerDatas.TryGetValue(containerMixinGuid, out _);
 			bool gotContainerGroup = UsingSaveData.ContainerGroups.TryGetValue(containerMixinGuid, out ContainerGroup containerGroup);
@@ -662,7 +671,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 			if (leafContainerGuids.Contains(guid)) continue;
 			bool isContainer;
 			bool isContainerGroup;
-			lock (_lock)
+			lock (Lock)
 			{
 				isContainer = UsingSaveData.ContainerDatas.ContainsKey(guid);
 				isContainerGroup = UsingSaveData.ContainerGroups.ContainsKey(guid);
@@ -695,7 +704,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 			if (leafContainerGuids.Contains(guid)) continue;
 			bool isContainer;
 			bool isContainerGroup;
-			lock (_lock)
+			lock (Lock)
 			{
 				isContainer = UsingSaveData.ContainerDatas.ContainsKey(guid);
 				isContainerGroup = UsingSaveData.ContainerGroups.ContainsKey(guid);
@@ -723,7 +732,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// <remarks>该方法返回的是副本，不会因存档数据改变而改变，也因此没有跨线程风险。</remarks>
 	public IReadOnlyList<Guid> GetAllGuidsForContainers()
 	{
-		lock (_lock) return UsingSaveData.ContainerDatas.Keys.ToArray();
+		lock (Lock) return UsingSaveData.ContainerDatas.Keys.ToArray();
 	}
 	
 	/// <summary>
@@ -735,7 +744,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// <returns>成功与否，如果没有找到则返回<c>false</c>。</returns>
 	public bool GetContainerForGuid(Guid guid, [MaybeNullWhen(false)] out ContainerData containerData, bool duplicate = true)
 	{
-		lock (_lock)
+		lock (Lock)
 		{
 			if (!UsingSaveData.ContainerDatas.TryGetValue(guid, out containerData)) return false;
 			containerData = duplicate ? containerData.Duplicate() : containerData;
@@ -767,7 +776,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	public bool GetAllItemCountsForContainer(Guid containerGuid, out Dictionary<string, long> containerItems)
 	{
 		ContainerData containerData;
-		lock (_lock)
+		lock (Lock)
 		{
 			if (!UsingSaveData.ContainerDatas.TryGetValue(containerGuid, out containerData))
 			{
@@ -805,7 +814,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	public bool TryConsumeItemsForContainer(Guid containerGuid, Dictionary<string, long> itemCountsForConsume)
 	{
 		if (containerGuid == Guid.Empty) return false;
-		lock (_lock)
+		lock (Lock)
 		{
 			if (!UsingSaveData.ContainerDatas.TryGetValue(containerGuid, out ContainerData containerData)) return false;
 			//检查物品是否满足
@@ -984,7 +993,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 				LogTr.Error("log.error.save_data_helper.failed_to_get_space_registry_object_in_game_resource_for_space_id", spaceId);
 				return false;
 			}
-			lock (_lock)
+			lock (Lock)
 			{
 				if (!UsingSaveData.ContainerDatas.TryGetValue(containerGuid, out ContainerData containerData)) return false;
 				foreach ((string addItemId, long addItemCount) in itemCountsForAdd)
@@ -1039,7 +1048,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 			Logger.LogError(string.Format(Localization.Tr("log.error.save_data_helper.failed_to_get_container_registry_object_in_game_resource_for_item_id"), itemId));
 			return false;
 		}
-		lock (_lock)
+		lock (Lock)
 		{
 			if (!UsingSaveData.ContainerDatas.TryGetValue(containerGuid, out ContainerData containerData)) return false;
 			foreach ((string addItemId, long addItemCount) in itemCountsForAdd)
@@ -1126,7 +1135,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 			Logger.LogError(string.Format(Localization.Tr("log.error.save_data_helper.failed_to_get_container_registry_object_in_game_resource_for_item_id"), itemId));
 			return false;
 		}
-		lock (_lock)
+		lock (Lock)
 		{
 			if (!UsingSaveData.ContainerDatas.TryGetValue(containerGuid, out ContainerData containerData)) return false;
 			foreach ((string addItemId, long addItemCount) in itemCountsForAdd)
@@ -1150,7 +1159,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// <remarks>该方法返回的是副本，不会因存档数据改变而改变，也因此没有跨线程风险。</remarks>
 	public IReadOnlyList<Guid> GetAllGuidsForContainerGroups()
 	{
-		lock (_lock) return UsingSaveData.ContainerGroups.Keys.ToArray();
+		lock (Lock) return UsingSaveData.ContainerGroups.Keys.ToArray();
 	}
 	
 	/// <summary>
@@ -1162,7 +1171,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// <returns>成功与否，如果没有找到则返回<c>false</c>。</returns>
 	public bool GetContainerGroupForGuid(Guid guid, [MaybeNullWhen(false)] out ContainerGroup containerGroup, bool duplicate = true)
 	{
-		lock (_lock)
+		lock (Lock)
 		{
 			if (!UsingSaveData.ContainerGroups.TryGetValue(guid, out containerGroup)) return false;
 			containerGroup = duplicate ? containerGroup.Duplicate() : containerGroup;
@@ -1184,7 +1193,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 		// 检查物品是否满足
 		Dictionary<string, long> itemCountsGot = [];
 		HashSet<ContainerData> leafContainers = [];
-		lock (_lock)
+		lock (Lock)
 		{
 			foreach (Guid leafContainerGuid in leafContainerGuids)
 			{
@@ -1408,7 +1417,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// <returns>成功与否，如果没有找到则返回<c>false</c>。</returns>
 	public bool GetFactoryForGuid(Guid factoryGuid, [MaybeNullWhen(false)] out FactoryData factoryData, bool duplicate = true)
 	{
-		lock (_lock)
+		lock (Lock)
 		{
 			if (!UsingSaveData.FactoryDatas.TryGetValue(factoryGuid, out factoryData)) return false;
 			factoryData = duplicate ? factoryData.Duplicate() : factoryData;
@@ -1438,7 +1447,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 				LogTr.Error("log.error.save_data_helper.the_recipe_order_of_factory_registry_object_of_factory_with_guid_is_not_recipe_order_storable", factoryGuid.ToString());
 				return false;
 			}
-			lock (_lock)
+			lock (Lock)
 			{
 				if (!UsingSaveData.FactoryDatas.TryGetValue(factoryGuid, out FactoryData factoryData)) return false;
 				long storeSize = 0;
@@ -1456,7 +1465,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 			return true;
 		}
 		// 不需要检查上限的差分
-		lock (_lock)
+		lock (Lock)
 		{
 			if (!UsingSaveData.FactoryDatas.TryGetValue(factoryGuid, out FactoryData factoryData)) return false;
 			factoryData.RecipeOrderData.DataQueueString.Enqueue(recipeId);
@@ -1473,7 +1482,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// <remarks>注意，本方法不会验证给定工厂是否属于手动配方下单器，而是直接对其配方下单器数据进行操作。</remarks>
 	public bool TryRemoveRecipeFromQueueForManualFactory(Guid factoryGuid, int indexOfRecipe)
 	{
-		lock (_lock)
+		lock (Lock)
 		{
 			if (!UsingSaveData.FactoryDatas.TryGetValue(factoryGuid, out FactoryData factoryData)) return false;
 			if (indexOfRecipe >= factoryData.RecipeOrderData.DataQueueString.Count) return false;
@@ -1499,7 +1508,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// <returns>成功与否，如果没有找到对应工厂则返回<c>false</c>。</returns>
 	public bool TrySetRecipeForFactory(Guid factoryGuid, string recipeId)
 	{
-		lock (_lock)
+		lock (Lock)
 		{
 			if (!UsingSaveData.FactoryDatas.TryGetValue(factoryGuid, out FactoryData factoryData)) return false;
 			return setRecipeForFactoryData(factoryGuid, factoryData, recipeId);
@@ -1514,7 +1523,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// <returns>成功与否，如果没有找到对应工厂或者存在对象未能被查找到的情况则返回<c>false</c>。</returns>
 	public bool TryRunRecipeOrderForFactory(Guid factoryGuid, bool cancelIfStarted)
 	{
-		lock (_lock)
+		lock (Lock)
 		{
 			if (!UsingSaveData.FactoryDatas.TryGetValue(factoryGuid, out FactoryData factoryData)) return false;
 			if (cancelIfStarted && factoryData.WasWorking) return true;
@@ -1537,7 +1546,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// <returns>成功与否，如果没有找到对应工厂则返回<c>false</c>，而输入容器的GUID不会进行校验(允许提供不存在的GUID)。</returns>
 	public bool TrySetInputContainerForFactory(Guid factoryGuid, Guid containerGuid)
 	{
-		lock (_lock)
+		lock (Lock)
 		{
 			if (!UsingSaveData.FactoryDatas.TryGetValue(factoryGuid, out FactoryData factoryData)) return false;
 			factoryData.InputContainerGuid = containerGuid;
@@ -1553,7 +1562,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// <returns>成功与否，如果没有找到对应工厂则返回<c>false</c>，而输入容器的GUID不会进行校验(允许提供不存在的GUID)。</returns>
 	public bool TrySetOutputContainerForFactory(Guid factoryGuid, Guid containerGuid)
 	{
-		lock (_lock)
+		lock (Lock)
 		{
 			if (!UsingSaveData.FactoryDatas.TryGetValue(factoryGuid, out FactoryData factoryData)) return false;
 			factoryData.OutputContainerGuid = containerGuid;
@@ -1568,7 +1577,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// <remarks>该方法返回的是副本，不会因存档数据改变而改变，也因此没有跨线程风险。</remarks>
 	public ICollection<Guid> GetAllGuidsForFactories()
 	{
-		lock (_lock) return [..UsingSaveData.FactoryDatas.Keys];
+		lock (Lock) return [..UsingSaveData.FactoryDatas.Keys];
 	}
 
 	/// <summary>
@@ -1579,7 +1588,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// <returns>成功与否，如果没有找到对应工厂或者存在对象未能被查找到的情况则返回<c>false</c>，但即使给定索引的订单不存在也会返回<c>true</c>。</returns>
 	public bool TryCancelOrderForFactory(Guid factoryGuid, int index)
 	{
-		lock (_lock)
+		lock (Lock)
 		{
 			if (!UsingSaveData.FactoryDatas.TryGetValue(factoryGuid, out FactoryData factoryData)) return false;
 			if (index == 0)
@@ -1681,7 +1690,7 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 	/// </summary>
 	public void InitMetaData()
 	{
-		lock (_lock)
+		lock (Lock)
 		{
 			UsingSaveData.GameID = UsingGameResource.GameID;
 			UsingSaveData.GameVersion = UsingGameResource.GameVersion;
@@ -1745,18 +1754,13 @@ public class SaveDataHelper(GameResource targetGameResource, SaveData targetSave
 
 	public void AddSpaceData(string spaceId, SpaceData spaceData)
 	{
-		lock (_lock)
+		lock (Lock)
 		{
 			UsingSaveData.SpaceDatas[spaceId] = spaceData;
 		}
 	}
 	
 	#endregion
-	
-	/// <summary>
-	/// 保护线程安全用的互斥锁，使用时应尽量缩小原子单元。
-	/// </summary>
-	private readonly Lock _lock = new();
 
 	/// <summary>
 	/// 用于标记本辅助器已失效的bool，其他消费者应当保持适当的频率检查本变量，如果本变量为true，则代表本实例已经失效、不要再用了。

@@ -120,7 +120,7 @@ public partial class Control : UIScene, IClassPackedScene
 
 	public void UpdateUIElements(SaveDataHelper saveDataHelper)
 	{
-		foreach ((string spaceId, SpaceDetailArea spaceDetailArea) in NSpaceDetailAreas)
+		foreach ((string _, SpaceDetailArea spaceDetailArea) in NSpaceDetailAreas)
 		{
 			spaceDetailArea.Update(saveDataHelper);
 		}

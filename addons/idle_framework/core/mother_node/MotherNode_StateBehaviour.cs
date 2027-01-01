@@ -39,8 +39,8 @@ public partial class MotherNode
 			case SaveAccess.WorkResult.Success:
 				CurrentState = State.MainRunning_WaitingUpdate;
 				break;
-			case SaveAccess.WorkResult.SaveNotFound:
-				Logger.LogInfo(Localization.Tr("log.info.mother_node.save_not_found_cause_creating_new_save"));
+			case SaveAccess.WorkResult.FindLatestSaveFailed:
+				Logger.LogInfo(Localization.Tr("log.info.mother_node.latest_save_not_found_cause_creating_new_save"));
 				_ = SaveAccess.CreateSaveForGameAsync(GameResource);
 				CurrentState = State.WaitingForSaveLoading; //实际上是个原地跳转，先预留一个赋值，万一以后要在CurrentState赋值器上插什么事件可以用得到
 				break;
@@ -52,12 +52,8 @@ public partial class MotherNode
 				Logger.LogError(Localization.Tr("log.error.mother_node.save_access_parsing_save_failed"));
 				CurrentState = State.FreezeForUnhandlableError;
 				break;
-			case SaveAccess.WorkResult.FileSystemIOFailed:
-				Logger.LogError(Localization.Tr("log.error.mother_node.save_access_errors_on_file_io"));
-				CurrentState = State.FreezeForUnhandlableError;
-				break;
-			case SaveAccess.WorkResult.FindLatestSaveFailed:
-				Logger.LogError(Localization.Tr("log.error.mother_node.save_access_failed_to_find_latest_save"));
+			case SaveAccess.WorkResult.FileSystemError:
+				Logger.LogError(Localization.Tr("log.error.mother_node.save_access_file_system_error"));
 				CurrentState = State.FreezeForUnhandlableError;
 				break;
 			default:

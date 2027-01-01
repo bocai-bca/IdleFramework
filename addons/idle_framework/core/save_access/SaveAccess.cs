@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using FileAccess = Godot.FileAccess;
@@ -24,10 +25,6 @@ public static class SaveAccess
 		/// 其他错误
 		/// </summary>
 		OtherError,
-		/// <summary>
-		/// 未找到存档
-		/// </summary>
-		SaveNotFound,
 		/// <summary>
 		/// 存档解析失败
 		/// </summary>
@@ -92,32 +89,40 @@ public static class SaveAccess
 		FileAccess latestSaveFileAccess = FileAccess.Open(latestSaveFilePath, FileAccess.ModeFlags.Write);
 		if (latestSaveFileAccess == null)
 		{
-			LogTr.Error("log.error.save_access.error_on_open_file", FileAccess.GetOpenError().ToString());
+			LogTr.Error("log.error.save_access.error_on_open_file", FileAccess.GetOpenError().ToString(), ProjectSettings.GlobalizePath(latestSaveFilePath));
 			return WorkResult.FileSystemError;
 		}
 		Error error = DirAccess.MakeDirRecursiveAbsolute(dirPath);
 		if (error != Error.Ok)
 		{
-			LogTr.Error("log.error.save_access.error_on_creating_dir", error.ToString(), latestSaveFilePath);
+			LogTr.Error("log.error.save_access.error_on_creating_dir", error.ToString(), ProjectSettings.GlobalizePath(latestSaveFilePath));
 			latestSaveFileAccess.Dispose();
 			return WorkResult.FileSystemError;
 		}
 		FileAccess saveFileAccess = FileAccess.OpenCompressed(saveFilePath, FileAccess.ModeFlags.Write);
 		if (saveFileAccess == null)
 		{
-			LogTr.Error("log.error.save_access.error_on_creating_dir", error.ToString(), dirPath.PathJoin(fileName));
+			LogTr.Error("log.error.save_access.error_on_open_file", FileAccess.GetOpenError().ToString(), ProjectSettings.GlobalizePath(saveFilePath));
+			latestSaveFileAccess.Dispose();
 			return WorkResult.FileSystemError;
 		}
-		if (!saveFileAccess.StoreString(saveDataHelper.UsingSaveData.ToJsonText()))
+		string jsonText;
+		lock (saveDataHelper.Lock) jsonText = saveDataHelper.UsingSaveData.ToJsonText();
+		if (!saveFileAccess.StoreString(jsonText))
 		{
-			LogTr.Error("log.error.save_access.error_on_write_file", saveFileAccess.GetError().ToString(), saveFilePath);
+			LogTr.Error("log.error.save_access.error_on_write_file", saveFileAccess.GetError().ToString(), ProjectSettings.GlobalizePath(saveFilePath));
+			saveFileAccess.Dispose();
+			latestSaveFileAccess.Dispose();
 			return WorkResult.FileSystemError;
 		}
-		if (!latestSaveFileAccess.StoreString(saveDataHelper.UsingSaveData.ToJsonText()))
+		saveFileAccess.Dispose();
+		if (!latestSaveFileAccess.StoreString(saveFilePath))
 		{
-			LogTr.Error("log.error.save_access.error_on_write_file", latestSaveFileAccess.GetError().ToString(), latestSaveFilePath);
+			LogTr.Error("log.error.save_access.error_on_write_file", latestSaveFileAccess.GetError().ToString(), ProjectSettings.GlobalizePath(latestSaveFilePath));
+			latestSaveFileAccess.Dispose();
 			return WorkResult.FileSystemError;
 		}
+		latestSaveFileAccess.Dispose();
 		return WorkResult.Success;
 	}
 
@@ -144,36 +149,34 @@ public static class SaveAccess
 	public static WorkResult LoadLatestSaveForGame(GameResource gameResource, string saveDir = DEFAULT_SAVE_DIR) //工作线程方法，不要经过Safety方法而是使用lock直接访问线程保护成员
 	{
 		string gameID = gameResource.GameID;
-		string[] savePathes = GetSavesForGame(gameID, saveDir);
-		if (savePathes.IsEmpty()) return WorkResult.SaveNotFound;
-		string latestSavePath = "";
-		ulong latestSavePathNameNum = 0L;
-		foreach (string savePath in savePathes)
+		string latestSaveFilePath = DEFAULT_SAVE_DIR.PathJoin(gameID).PathJoin(LATEST_SAVE_FILE_NAME);
+		if (!FileAccess.FileExists(latestSaveFilePath))
 		{
-			ulong currentSavePathNameNum = Convert.ToUInt64(savePath.GetFile());
-			if (currentSavePathNameNum <= latestSavePathNameNum) continue;
-			latestSavePathNameNum = currentSavePathNameNum;
-			latestSavePath = savePath;
-		}
-		if (latestSavePath == "")
-		{
-			Logger.LogError(string.Format(Localization.Tr("log.error.save_access.failed_to_get_latest_save"), gameID));
 			return WorkResult.FindLatestSaveFailed;
 		}
-		string saveContent;
-		try
+		FileAccess latestSaveFileAccess = FileAccess.Open(latestSaveFilePath, FileAccess.ModeFlags.Read);
+		if (latestSaveFileAccess == null)
 		{
-			saveContent = File.ReadAllText(latestSavePath);
-		}
-		catch (Exception e)
-		{
-			Logger.LogError(Localization.Tr("log.error.save_access.failed_to_read_save_file") + " " + e.Message);
+			LogTr.Error("log.error.save_access.error_on_open_file", FileAccess.GetOpenError().ToString(), ProjectSettings.GlobalizePath(latestSaveFilePath));
 			return WorkResult.FileSystemError;
 		}
-		SaveData saveDataParsed = SaveData.ParseFromJsonText(saveContent);
+		string latestSaveContent = latestSaveFileAccess.GetAsText();
+		latestSaveFileAccess.Dispose();
+		if (!latestSaveContent.IsAbsolutePath() || !FileAccess.FileExists(latestSaveContent))
+		{
+			LogTr.Error("log.error.save_access.latest_save_file_content_invalid");
+			return WorkResult.FindLatestSaveFailed;
+		}
+		FileAccess saveFileAccess = FileAccess.Open(latestSaveContent, FileAccess.ModeFlags.Read);
+		if (saveFileAccess == null)
+		{
+			LogTr.Error("log.error.save_access.error_on_open_file", FileAccess.GetOpenError().ToString(), ProjectSettings.GlobalizePath(latestSaveContent));
+			return WorkResult.FileSystemError;
+		}
+		SaveData saveDataParsed = SaveData.ParseFromJsonText(saveFileAccess.GetAsText());
 		if (saveDataParsed == null)
 		{
-			Logger.LogError(Localization.Tr("log.error.save_access.save_data_parser_returned_null"));
+			LogTr.Error("log.error.save_access.save_data_parser_returned_null");
 			return WorkResult.SaveParsingFailed;
 		}
 		LoadedDataHelper = new SaveDataHelper(gameResource, saveDataParsed);
@@ -213,7 +216,7 @@ public static class SaveAccess
 		FileAccess fileAccess = FileAccess.Open(latestSaveFilePath, FileAccess.ModeFlags.Read);
 		if (fileAccess == null)
 		{
-			LogTr.Error("log.error.save_access.error_on_open_file", FileAccess.GetOpenError().ToString(), latestSaveFilePath);
+			LogTr.Error("log.error.save_access.error_on_open_file", FileAccess.GetOpenError().ToString(), ProjectSettings.GlobalizePath(latestSaveFilePath));
 			return WorkResult.FileSystemError;
 		}
 		string latestSaveContent = fileAccess.GetAsText();
@@ -255,27 +258,40 @@ public static class SaveAccess
 	}
 
 	/// <summary>
-	/// 获取指定游戏ID的所有存档
+	/// 获取指定游戏ID下指定档案的所有存档。
 	/// </summary>
-	/// <param name="gameID">要获取存档的游戏ID</param>
-	/// <param name="saveDir">存档起始目录</param>
-	/// <returns>该游戏ID的所有存档文件的路径，如果没有取得任何结果则返回空数组</returns>
-	[Obsolete("本方法不适配新增的Profiles结构")]
-	public static string[] GetSavesForGame(string gameID, string saveDir = DEFAULT_SAVE_DIR)
+	/// <param name="gameID">要获取存档的游戏ID。</param>
+	/// <param name="profileName">要获取存档的档案名。</param>
+	/// <returns>该游戏ID下该档案的所有存档的路径，如果没有取得任何结果则返回空数组。顺序按照时间从临近到久远排序(可能不会总是如此)。</returns>
+	public static string[] GetSavesForGame(string gameID, string profileName)
 	{
-		string saveDirCombined = saveDir.PathJoin(gameID);
-		return !Directory.Exists(saveDirCombined) ? [] : Directory.GetFiles(saveDirCombined, "*.ifs", SearchOption.TopDirectoryOnly);
+		string profileDirCombined = DEFAULT_SAVE_DIR.PathJoin(gameID).PathJoin(profileName);
+		if (!DirAccess.DirExistsAbsolute(profileDirCombined)) return [];
+		DirAccess dirAccess = DirAccess.Open(profileDirCombined);
+		if (dirAccess == null)
+		{
+			LogTr.Error("log.error.save_access.error_on_opening_dir", DirAccess.GetOpenError().ToString(), ProjectSettings.GlobalizePath(profileDirCombined));
+			return [];
+		}
+		return dirAccess.GetFiles().Where(path => path.GetExtension() == "ifs").Reverse().ToArray();
 	}
 
 	/// <summary>
-	/// 获取指定游戏ID的所有存档档案的路径。
+	/// 获取指定游戏ID的所有存档档案的名称。
 	/// </summary>
 	/// <param name="gameID">要获取存档档案路径的游戏ID。</param>
 	/// <returns>该游戏ID的所有存档档案的路径，如果没有取得任何结果则返回空数组</returns>
-	public static string[] GetProfilePathesForGame(string gameID)
+	public static string[] GetProfilesForGame(string gameID)
 	{
-		string saveDirCombined = ProjectSettings.GlobalizePath(DEFAULT_SAVE_DIR).PathJoin(gameID);
-		return Directory.Exists(saveDirCombined) ? Directory.GetDirectories(saveDirCombined) : [];
+		string saveDirCombined = DEFAULT_SAVE_DIR.PathJoin(gameID);
+		if (!DirAccess.DirExistsAbsolute(saveDirCombined)) return [];
+		DirAccess dirAccess = DirAccess.Open(saveDirCombined);
+		if (dirAccess == null)
+		{
+			LogTr.Error("log.error.save_access.error_on_opening_dir", DirAccess.GetOpenError().ToString(), ProjectSettings.GlobalizePath(saveDirCombined));
+			return [];
+		}
+		return dirAccess.GetDirectories();
 	}
 
 	/// <summary>
@@ -290,7 +306,7 @@ public static class SaveAccess
 		Error error = DirAccess.MakeDirRecursiveAbsolute(path);
 		if (error != Error.Ok)
 		{
-			LogTr.Error("log.error.save_access.error_on_creating_dir", error.ToString(), path);
+			LogTr.Error("log.error.save_access.error_on_creating_dir", error.ToString(), ProjectSettings.GlobalizePath(path));
 			return WorkResult.FileSystemError;
 		}
 		return WorkResult.Success;
